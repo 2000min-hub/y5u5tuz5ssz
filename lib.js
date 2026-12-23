@@ -66,6 +66,12 @@ export async function bulkCandidates(db,pending) {
   }
   return ready
 }
+export const people=['혼자','2명','3명','4명','5명','6명','직접']
+export const share=(full,n)=>Math.max(1,Math.round(full/n))
+export function splitLabel(full,mine) {
+  if(!full)return '혼자'
+  return people.find((s,i)=>i&&parseInt(s)&&share(full,parseInt(s))===mine)||'직접'
+}
 export const isRefund=t=>t?.amount==null ? !!t?.is_refund : t.amount<0
 export const resumedDate=(selected,previous,current)=>selected===previous?current:selected
 

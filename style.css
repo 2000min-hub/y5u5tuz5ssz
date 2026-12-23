@@ -185,3 +185,7 @@ dialog::backdrop{background:#0006}
 .budget-calendar .calendar button{height:47px;padding-top:2px;gap:1px}
 .budget-set{margin:0 var(--edge) 10px}
 #budget-editor input{font-size:clamp(18px,6vw,26px)}
+.split{margin:0 0 20px}
+.split .segments{margin:8px 0}
+.split .segments button{font-size:12px;padding:0;min-width:0}
+.split .hint{padding:0}

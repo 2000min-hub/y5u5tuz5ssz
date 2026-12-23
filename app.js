@@ -1,7 +1,7 @@
 import {mountBudget} from './budget.js'
 import {backend} from './api.js'
 import {preview} from './demo.js'
-import {categories,states,pad,seoul,bounds,shift,won,compact,valid,totals,comparisonRange,bulkCandidates,isRefund,resumedDate} from './lib.js'
+import {categories,states,pad,seoul,bounds,shift,won,compact,valid,totals,comparisonRange,bulkCandidates,isRefund,resumedDate,people,share,splitLabel} from './lib.js'
 import {el,icon,btn,field,choices,badge,color,sheet,busy,toast,confirmAction} from './ui.js'
 import {settings,login,initTheme} from './account.js'
 
@@ -135,6 +135,7 @@ function transaction(t,full=false) {
   if(isRefund(t))meta.append(el('b','tag green','취소'))
   if(t.status!=='confirmed')meta.append(flag(t))
   meta.append(el('span','',full?local.slice(0,16).replace('T',' ')+' · '+({app:'앱',kakao:'카카오톡',manual:'수동'}[t.source]):t.category+' · '+local.slice(11,16)))
+  if(t.full_amount)meta.append(el('span','','· 총 '+won(Math.abs(t.full_amount))+' 중 내 몫'))
   const label=el('div','grow',el('div',full?'':'truncate',t.merchant||'가맹점 미상'),meta)
   if(full)label.append(el('small','',t.category+(t.card_name?' · '+t.card_name:'')))
   const b=btn(badge(t.category),()=>edit(t),'row')
@@ -379,14 +380,45 @@ function edit(t) {
   save.setAttribute('form',form.id)
   head.append(save)
   const {amount,amountRow,value,validate}=moneyInput('원화 금액',t&&valid(t)?Math.abs(t.amount):null,save,error,()=>refund)
+  // 모임 결제는 내 몫만 지출로 저장하고 전체 금액을 따로 남긴다.
+  let whole=t?.full_amount?Math.abs(t.full_amount):null
+  const owed=el('small','hint'), splits=el('div','split')
+  function note() {
+    if(whole&&!save.disabled&&value()>whole) {
+      save.disabled=true
+      error.textContent='내 몫이 전체 금액 '+won(whole)+'보다 큽니다.'
+    }
+    owed.textContent=!whole?'함께 쓴 돈이면 인원을 고르세요. 내 몫만 지출로 계산합니다.':
+      '총 '+won(whole)+' · 받을 돈 '+won(Math.max(0,whole-value()))
+  }
+  function drawSplit() {
+    splits.replaceChildren(el('small','','나누기'),choices(people,splitLabel(whole,value()),pick),owed)
+    note()
+  }
+  function pick(label) {
+    validate()
+    if(!whole&&(save.disabled||label==='혼자')) {
+      if(label!=='혼자')toast('전체 금액을 먼저 입력해 주세요')
+      return drawSplit()
+    }
+    const full=whole||value(), n=parseInt(label)
+    whole=label==='혼자'?null:full
+    if(label!=='직접')amount.value=(n?share(full,n):full).toLocaleString('ko-KR')
+    validate()
+    note()
+    if(label==='직접'){amount.focus();amount.select()}
+  }
+  const typed=amount.oninput
+  amount.oninput=()=>{typed();note()}
+  drawSplit()
   const initial=t?seoul(t.occurred_at).slice(0,16):date+'T'+now().slice(11,16)
   const when=field('일시 (서울)',{type:'datetime-local',required:true,value:initial,min:'1000-01-01T00:00',max:'9998-12-31T23:59'})
   const merchant=field('가맹점',{placeholder:'가맹점 또는 내역',value:t?.merchant||'',maxLength:512})
   const card=field('카드',{placeholder:'선택 사항',value:t?.card_name||''})
   const memo=Object.assign(el('textarea'),{placeholder:'선택 사항',rows:2,value:t?.memo||''})
   const line=(name,input)=>el('label','line',name,input)
-  form.append(choices(['지출','취소·환불'],refund?'취소·환불':'지출',v=>{refund=v!=='지출';validate()}),
-    amountRow,el('small','','카테고리'),choices(categories,category,v=>category=v,'categories'),
+  form.append(choices(['지출','취소·환불'],refund?'취소·환불':'지출',v=>{refund=v!=='지출';validate();note()}),
+    amountRow,splits,el('small','','카테고리'),choices(categories,category,v=>category=v,'categories'),
     el('div','fields',line('일시 (서울)',when),line('내용',merchant),line('카드',card),line('메모',memo)))
   if(t)form.append(btn('거래 삭제',()=>remove(t,d),'danger full'))
   form.onsubmit=e=>{
@@ -395,6 +427,7 @@ function edit(t) {
     const data={amount:value()*(refund?-1:1),category,merchant:merchant.value.trim()||null,
       card_name:card.value.trim()||null,memo:memo.value||null,
       occurred_at:t&&when.value===initial?t.occurred_at:when.value+':00+09:00'}
+    if(whole||t?.full_amount)data.full_amount=whole?whole*(refund?-1:1):null
     if(resolving)data.status='confirmed'
     busy(d,async()=>{
       await db.write(t?.id,data)

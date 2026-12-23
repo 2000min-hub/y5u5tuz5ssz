@@ -1,5 +1,6 @@
 import {budgetState,budgetStage,dailyLimit,won} from './lib.js'
 import {btn,el} from './ui.js'
+import {fire} from './fire.js'
 
 // Geometry and timing from design/motion, in 390 × 330 logical pixels.
 const W=390,H=330
@@ -189,28 +190,55 @@ function painter(ctx,header,state,count,from) {
     footer(f.shown,sub,color)
     ctx.restore()
   }
+  function sparks(f,power,top){
+    ctx.save()
+    ctx.globalCompositeOperation='lighter'
+    const s=f.t/1000,total=Math.round(16+26*power)
+    for(let i=0;i<total;i++){
+      const u=(i*.618+s/(2.1+i%7*.42))%1
+      const x=(i*97+31)%390+15*sin(u*6+i)+9*sin(s*1.7+i*2.4)
+      const y=H-(H+top)*(.05+.95*u)
+      ctx.globalAlpha=f.red*sin(PI*u)**.7*(.45+.4*sin(s*9+i*1.9)**2)
+      ctx.fillStyle=i%3?'#ff8a2b':'#ffd27a'
+      ctx.beginPath();ctx.ellipse(x,y,.7+i%4*.35,1.2+i%4*.7,.35*sin(u*6+i),0,tau);ctx.fill()
+    }
+    ctx.restore()
+  }
   function overdraw(f,top){
     const a=entering?f.age:5000,u=Math.max(0,a-540)
+    // 돌아갈 때는 물의 숫자가 드러나기 전에 초과 금액을 먼저 지운다.
+    const fade=leaving?smooth((f.red-.7)/.3):1
+    // 많이 넘을수록 불이 커진다. 두 배를 쓰면 최대.
+    const power=.3+.7*Math.sqrt(clamp(Number(-(remaining<0n?remaining:from))/Number(budget)))
     ctx.save()
-    const edge=H+24-(H+48+top)*f.red
-    ctx.clip(fillPath(path(x=>edge+9*sin(tau*x/300+a/90)+4*sin(tau*x/140-a/70))))
-    ctx.fillStyle=gradient(0,H,['#9d1e30','#761122','#460818'])
-    ctx.fillRect(0,-top,W,H+top)
-    light(185,323,280,185,'#d33239',.32+.085*sin(f.t/740))
+    const flames=fire(W,H+top,f.t/1000,power,f.red)
+    if(flames)ctx.drawImage(flames,0,-top,W,H+top)
+    else {
+      const edge=H+24-(H+48+top)*f.red
+      ctx.clip(fillPath(path(x=>edge+9*sin(tau*x/300+a/90)+4*sin(tau*x/140-a/70))))
+      ctx.fillStyle=gradient(0,H,['#2a0508','#761112','#d8420f'])
+      ctx.fillRect(0,-top,W,H+top)
+    }
+    sparks(f,power,top)
+    // 글자 뒤만 살짝 눌러서 불 위에서도 읽히게 한다.
+    light(195,160,250,120,'#1c0203',.58*f.red)
+    light(60,276,190,52,'#7d1003',.72*f.red)
+    light(335,276,170,52,'#7d1003',.72*f.red)
     if(entering&&u<2500){
-      light(180,180,356,256,'#ef4840',.4*exp(-u/235))
+      light(195,300,380,330,'#ff9a3c',.55*exp(-u/235))
       ctx.translate(0,7*exp(-u/136)*sin(u/30))
     }
-    ctx.globalAlpha=out((a-480)/280)
-    label('이번 달 예산 초과',195,113,15,600,'#ffd2d4')
-    ctx.globalAlpha=out((a-520)/340)
-    ctx.translate(0,9*(1-ctx.globalAlpha))
+    ctx.shadowColor='#1a0204cc';ctx.shadowBlur=9
+    ctx.globalAlpha=out((a-480)/280)*fade
+    label('이번 달 예산 초과',195,113,15,600,'#ffe0c4')
+    ctx.globalAlpha=out((a-520)/340)*fade
+    ctx.translate(0,9*(1-out((a-520)/340)))
     const excess=entering?interpolate(0n,-remaining,out((a-525)/420)):
       interpolate(-from,leaving?0n:-remaining,smooth(f.age/(leaving?380:590)))
     amount(excess,'white',true)
-    ctx.globalAlpha=out((a-660)/340)
-    label('이번 달 지출 '+won(budget+excess)+' · '+count+'건',195,208,15,550,'#ffdadb')
-    label('월 예산  '+won(budget),21,280,13,520,'#ffced0','left',198)
+    ctx.globalAlpha=out((a-660)/340)*fade
+    label('이번 달 지출 '+won(budget+excess)+' · '+count+'건',195,208,15,550,'#ffe6d2')
+    label('월 예산  '+won(budget),21,280,13,520,'#ffe0c4','left',198)
     label((Number(budget+excess)/Number(budget)*100).toFixed(1)+'% 사용',369,280,13,650,'white','right',140)
     ctx.restore()
   }
