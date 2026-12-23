@@ -1,5 +1,5 @@
 import {categories,pad,totals} from './lib.js'
-export function preview(spent) {
+export function preview(spent,fish) {
   let issued, email='demo@example.com'
   const rows=[], logs=new Map()
   function add(day,time,merchant,amount,category,status='confirmed',body) {
@@ -32,6 +32,7 @@ export function preview(spent) {
     }
   }
   return {
+    previewFish:/^\d+$/.test(fish)?Math.min(30,Number(fish)):undefined,
     async budget(){return budget},
     async setBudget(amount){budget=amount},
     get email(){return email},

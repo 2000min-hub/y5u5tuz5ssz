@@ -1,17 +1,18 @@
 import {mountBudget} from './budget.js'
 import {backend} from './api.js'
 import {preview} from './demo.js'
-import {categories,states,pad,seoul,bounds,shift,won,compact,valid,totals,comparisonRange,bulkCandidates,isRefund,resumedDate,people,share,splitLabel} from './lib.js'
+import {categories,states,pad,seoul,fishCount,bounds,shift,won,compact,valid,totals,comparisonRange,bulkCandidates,isRefund,resumedDate,people,share,splitLabel} from './lib.js'
 import {el,icon,btn,field,choices,badge,color,sheet,busy,toast,confirmAction} from './ui.js'
 import {settings,login,initTheme} from './account.js'
 
+const params=new URLSearchParams(location.search)
 const demo=['localhost','127.0.0.1'].includes(location.hostname) &&
-  new URLSearchParams(location.search).get('demo')==='1'
+  params.get('demo')==='1'
 initTheme(demo)
 const now=()=>demo?'2026-12-23T18:30:00':seoul(Date.now())
 const today=()=>now().slice(0,10)
 const main=document.querySelector('main'), header=document.querySelector('header'), nav=document.querySelector('nav')
-const db=demo?preview(new URLSearchParams(location.search).get('spent')):backend(email=>login(db,show,email))
+const db=demo?preview(params.get('spent'),params.get('fish')):backend(email=>login(db,show,email))
 const tabs=['홈','카테고리','확인','설정']
 const weekdays='일월화수목금토'
 const monthTitle=m=>m.slice(0,4)+'년 '+Number(m.slice(5))+'월'
@@ -154,7 +155,9 @@ function home() {
     document.body.className='budget-home'
     content=el('div','budget-calendar')
     heroKey=balanceKey()
-    disposeBudget=mountBudget(main,header,heroKey,budget,totals(rows),today(),editBudget)
+    const day=today()
+    const fish=db.previewFish??fishCount(budget,rows,day)
+    disposeBudget=mountBudget(main,header,heroKey,budget,totals(rows),day,editBudget,fish)
     main.append(content)
   } else {
     main.append(summary())

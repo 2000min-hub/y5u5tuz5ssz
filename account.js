@@ -166,6 +166,7 @@ export function settings(main,db,month,today,show,demo,budget,editBudget) {
   }
   if(demo)main.append(el('p','privacy','미리보기 · 데이터와 토큰은 임시 예시입니다.'))
   group('예산',btn(el('span','line','한 달 예산',el('small','',budget===undefined?'다시 조회':budget?won(budget):'설정 안 함',icon('다음'))),editBudget))
+  main.append(el('small','foot','하루 한도를 지킨 날마다 물고기가 한 마리씩 늘어요.'))
   group('iOS 단축어 연동',tokens,btn(el('span','line','단축어 설정 방법',icon('다음')),guide))
   main.append(el('small','foot','토큰은 발급 직후 한 번만 표시됩니다.'))
   load()

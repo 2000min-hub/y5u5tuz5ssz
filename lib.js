@@ -27,10 +27,11 @@ export function compact(n) {
   return (n<0?'-':'')+s
 }
 export const valid = t => Number.isSafeInteger(t.amount) && t.amount!==0 && t.currency==='KRW'
+const counted=t=>!t.deleted_at && t.status==='confirmed' && valid(t)
 export function totals(rows) {
   let net=0n, refund=0n, count=0
   for(const t of rows) {
-    if(t.deleted_at || t.status!=='confirmed' || !valid(t)) continue
+    if(!counted(t)) continue
     net+=BigInt(t.amount)
     if(t.amount<0) refund+=BigInt(t.amount)
     count++
@@ -81,9 +82,28 @@ export function dailyLimit(remaining,days) {
 export function budgetStage(amount,spent) {
   return spent>amount?'over':spent*5n>=amount*4n?'warn':'normal'
 }
+function monthLength(month) {
+  return new Date(Date.parse(shift(month,1)+'-01T00:00:00Z')-1).getUTCDate()
+}
+export function fishCount(amount,rows,today) {
+  const month=today.slice(0,7), last=monthLength(month)
+  const daily=Array(last+1).fill(0n)
+  for(const t of rows) {
+    if(!counted(t))continue
+    const date=seoul(t.occurred_at)
+    if(date.slice(0,7)===month)daily[Number(date.slice(8,10))]+=BigInt(t.amount)
+  }
+  let remaining=BigInt(amount), fish=0
+  const day=Number(today.slice(8,10))
+  for(let d=1;d<day;d++){
+    if(remaining>0n && daily[d]<=dailyLimit(remaining,last-d+1))fish++
+    remaining-=daily[d]
+  }
+  return fish
+}
 export function budgetState(amount,net,today) {
   const budget=BigInt(amount), spent=BigInt(net)
-  const last=new Date(Date.parse(shift(today.slice(0,7),1)+'-01T00:00:00Z')-1).getUTCDate()
+  const last=monthLength(today.slice(0,7))
   const days=last-Number(today.slice(8))+1
   const remaining=budget-spent
   return {budget,spent,remaining,days,limit:dailyLimit(remaining,days),stage:budgetStage(budget,spent)}

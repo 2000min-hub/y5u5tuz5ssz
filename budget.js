@@ -1,5 +1,6 @@
 import {budgetState,budgetStage,dailyLimit,won} from './lib.js'
 import {btn,el} from './ui.js'
+import {drawFish} from './fish.js'
 import {fire} from './fire.js'
 
 // Geometry and timing from design/motion, in 390 × 330 logical pixels.
@@ -21,11 +22,12 @@ const nightBlue=['#122844','#193658','#f0f7ff','#c1dcff',...blue.slice(4)]
 const nightAmber=['#401c15','#592819','#fff6eb','#ffd4a4',...amber.slice(4)]
 const interpolate=(a,b,u)=>u<=0?a:u>=1?b:a+BigInt(Math.round(Number(b-a)*u))
 
-function painter(ctx,header,state,count,from) {
+function painter(ctx,header,state,count,from,fish,seenFish) {
   const {budget,remaining,days,stage}=state
   const prior=budgetStage(budget,budget-from)
   const entering=stage==='over'&&prior!=='over'
   const leaving=stage!=='over'&&prior==='over'
+  const school={count:fish,seen:seenFish,entering,leaving}
   const changed=from!==remaining
   const strength=Math.min(30,11+48*Math.abs(Number(from-remaining)/Number(budget)))
   const height=n=>282-200*clamp(Number(n)/Number(budget))
@@ -126,6 +128,7 @@ function painter(ctx,header,state,count,from) {
       ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.strokeStyle=p[9];ctx.stroke(line)
     }
     ctx.globalAlpha=1
+    if(!entering||!f.red)drawFish(ctx,f,school,false)
     bubbles(f,front)
     ctx.fillStyle=gradient(287,313,['#00173200','#00173233']);ctx.fillRect(0,287,W,40)
     ctx.restore()
@@ -228,6 +231,7 @@ function painter(ctx,header,state,count,from) {
       light(195,300,380,330,'#ff9a3c',.55*exp(-u/235))
       ctx.translate(0,7*exp(-u/136)*sin(u/30))
     }
+    drawFish(ctx,f,school,true)
     ctx.shadowColor='#1a0204cc';ctx.shadowBlur=9
     ctx.globalAlpha=out((a-480)/280)*fade
     label('이번 달 예산 초과',195,113,15,600,'#ffe0c4')
@@ -242,8 +246,9 @@ function painter(ctx,header,state,count,from) {
     label((Number(budget+excess)/Number(budget)*100).toFixed(1)+'% 사용',369,280,13,650,'white','right',140)
     ctx.restore()
   }
-  return function draw(ms,top,dark){
+  return function draw(ms,top,dark,open){
     const f=stateAt(ms)
+    f.open=open
     header.classList.toggle('light',dark||f.red>.83)
     if(f.red<1){
       const front=surface(f,0),line=path(front)
@@ -262,33 +267,39 @@ function painter(ctx,header,state,count,from) {
   }
 }
 
-export function mountBudget(main,header,key,amount,{net,count},today,edit) {
+export function mountBudget(main,header,key,amount,{net,count},today,edit,fish=0) {
   const state=budgetState(amount,net,today)
   const {budget,remaining,stage,limit}=state
   const status=stage==='over'?'이번 달 예산 '+won(-remaining)+' 초과':
     '이번 달 남은 예산 '+won(remaining)+', 하루 '+won(limit)+'까지'+(stage==='warn'?', 80% 이상 사용':'')
-  const label=status+', 월 예산 '+won(budget)+', 이번 달 지출 '+won(net)+' '+count+'건, 한 달 예산 편집'
+  const schoolLabel=(stage==='over'?'물고기 뼈 ':'물고기 ')+fish+'마리'
+  const label=status+', '+schoolLabel+', 월 예산 '+won(budget)+', 이번 달 지출 '+won(net)+' '+count+'건, 한 달 예산 편집'
   const canvas=el('canvas')
   canvas.setAttribute('aria-hidden','true')
   main.append(btn(canvas,edit,'budget-hero',label))
-  let from=budget
+  const fishKey=key+':fish'
+  let from=budget,seenFish=fish
   try {
     const saved=localStorage.getItem(key)
+    const savedFish=localStorage.getItem(fishKey)
+    if(/^\d+$/.test(savedFish))seenFish=Number(savedFish)
     if(/^-?\d+$/.test(saved))from=BigInt(saved)
   } catch {}
   const ctx=canvas.getContext('2d')
-  const draw=painter(ctx,header,state,count,from)
+  const draw=painter(ctx,header,state,count,from,fish,seenFish)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const rect=canvas.getBoundingClientRect()
   let active=rect.bottom>0&&rect.top<window.innerHeight
   let disposed=false,seen=false,frame,previous,lastDraw,top,dark
-  let elapsed=from===remaining?5000:0
+  const offset=from===remaining?5000:0
+  let elapsed=offset
   function paint(){
     if(!seen){
       seen=true
       try {localStorage.setItem(key,String(remaining))} catch {}
+      try {localStorage.setItem(fishKey,String(fish))} catch {}
     }
-    draw(elapsed,top,dark)
+    draw(elapsed,top,dark,reduced.matches?5000:elapsed-offset)
   }
   function tick(now){
     if(previous!=null)elapsed+=now-previous
