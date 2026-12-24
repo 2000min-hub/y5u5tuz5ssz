@@ -503,6 +503,9 @@ let animStart=0,animDur=0,frame=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
 function paint(t){
+ // 휴지 모양을 먼저 만들고 화면으로 돌아온다. 순서가 바뀌면 화면이 빈다.
+ const m=rollMetrics(spentVal);
+ if(p<1)rebuildDrape(m.r,m.w);
  use(screenPaper);
  c.clearRect(0,0,390,844);
  draw(wall);
@@ -510,10 +513,8 @@ function paint(t){
  const kick=Math.sin(p*pi);
  const sway=wave*.003+kick*.037;
  if(p<1){
-  const m=rollMetrics(spentVal);
   const effR=m.r+(32-m.r)*p;
   const effW=m.w+(10-m.w)*p;
-  rebuildDrape(m.r,m.w);
   drawRollBody(effR,effW,Math.min(1,2-2*p));
   hang(drape,Y,sway,0,1-.52*p,Math.max(0,1-p*2));
   drawFace(effR,effW,1-p)
