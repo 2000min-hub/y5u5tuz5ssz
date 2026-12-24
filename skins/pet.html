@@ -27,7 +27,7 @@ body.over #stage button:focus-visible{outline-color:rgba(185,199,144,.85)}
 .badge{position:absolute;top:6%;right:6%;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#d93025;color:#fff;font:700 10px/16px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px #b8c68c;pointer-events:none}
 body.over .badge{box-shadow:0 0 0 1.5px #122728}
 .badge[hidden]{display:none}
-</style>
+button,nav{display:none!important}</style>
 <script>
 {let off=false;const real=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
 Object.defineProperty(document,'hidden',{configurable:true,get:()=>off||real.get.call(document)});
@@ -298,7 +298,7 @@ const crackIdx=(function buildCracks(){
  poly([194,56,187,70,189,78,191,68]);poly([0,186,7,193,0,201]);poly([194,298,187,296,194,302]);
  drawBuf=ram;
  const out=[];
- for(let i=0;i<tmp.length;i++)if(tmp[i])out.push(i);
+ for(let i=0;i<tmp.length;i++)if(tmp[i]&&i%W>100&&i<W*165)out.push(i);
  return new Uint32Array(out);
 })();
 
@@ -338,14 +338,13 @@ function header(bad){
   label('원',endX,70);
   if(bad)label('초과',endX+12,70);
  }
- label('오늘 쓸 수 있는 돈',53,94,.5);
- label('남은 날',143,94,.5);
+ label('오늘 쓸 돈',45,90,.5);
+ label('남은 날',45,124,.5);
  if(hasData){
   const todayStr=formatWon(bad?'0':(state.today||'0'));
-  drawText(todayStr,53,110,94,.5,1);
-  label(String(state.days)+'일',143,110,.5);
+  drawText(todayStr,45,105,80,.5,1);
+  label(String(state.days)+'일',45,139,.5);
  }
- for(let i=94;i<120;i+=4)box(104,i,1,2);
 }
 
 function lower(){
@@ -385,7 +384,6 @@ function rebuildStatic(bad){
  staticRam.fill(0);
  drawBuf=staticRam;ox=oy=0;flip=1;
  header(bad);
- lower();
  drawBuf=ram;
  staticDirty=false;
  cachedBad=bad;
@@ -450,38 +448,36 @@ function fire(x,y,t){
 }
 function scene(t,bad,dy,flipVal,curRem){
  if(!bad){
-  shoal(t);
-  for(const [x,y,r] of [[35,173,6],[27,163,4],[46,159,3],[145,136,6],[135,145,3],[158,199,4],[168,188,7]])
+  for(const [x,y,r] of [[84,96,5],[92,89,3],[83,124,4],[186,90,5],[86,146,3]])
    bubble(x,y-Math.round(Math.sin(t*1.5+x)*2),r);
  }else{
-  cut(144,194,25,38,8);cut(147,197,19,34,6,0);box(155,202,3,17);box(150,207,13,3);box(139,225,35,6);
-  fire(130,229,t);fire(180,229,t);fire(18,229,t);
-  path([11,148,11,139,16,134,25,134,30,139,30,151,27,148,24,151,20,148,16,151,11,148]);box(16,141,2,4);box(23,141,2,4);
+  cut(146,125,25,38,8);cut(149,128,19,34,6,0);box(157,133,3,17);box(152,138,13,3);box(141,156,35,6);
+  fire(130,160,t);fire(182,160,t);
  }
- ox=bad?25:46;oy=143+dy+Math.round(Math.sin(t*1.95)*1.5);
+ ox=bad?86:91;oy=(bad?78:84)+dy+Math.round(Math.sin(t*1.95)*1.5);
  flip=flipVal;
  if(bad)skeleton();else pet(t);
  flip=1;ox=oy=0;
  for(let i=-33;i<=33;i+=2){
   const a=Math.round(3*Math.sqrt(1-i*i/1090));
-  for(let j=-a;j<=a;j++)if((i/2+j)%2===0)box((bad?78:95)+i,226+j,2,1);
+  for(let j=-a;j<=a;j++)if((i/2+j)%2===0)box((bad?140:138)+i,159+j,2,1);
  }
- if(!bad)for(const [x,h,d] of [[12,12,1],[19,8,-1],[155,11,-1],[166,24,1],[175,16,1],[181,8,-1]]){
-  for(let i=0;i<h;i++){const a=x+Math.round(2*Math.sin(i*.39+t*.8)*d);box(a,232-i,i<h-2?3:2,1)}
+ if(!bad)for(const [x,h,d] of [[7,9,1],[13,6,-1],[98,9,-1],[176,13,1],[182,20,1],[187,8,-1]]){
+  for(let i=0;i<h;i++){const a=x+Math.round(2*Math.sin(i*.39+t*.8)*d);box(a,163-i,i<h-2?3:2,1)}
  }
  for(let x=7;x<188;x+=3){
   const h=Math.round((Math.abs(x-97)/90)**3*(2+3*Math.sin(x)**2));
-  box(x,233-h,3,h+1);if(x%5===0)box(x,230-h,2,1);
+  box(x,164-h,3,h+1);if(x%5===0)box(x,161-h,2,1);
  }
- cut(8,239,179,16,3);cut(10,241,175,12,1,0);
+ cut(8,170,179,16,3);cut(10,172,175,12,1,0);
  const totalPx=hasData?Math.round(Math.max(0,Math.min(1,curRem))*153):0;
  for(let i=0;i<17;i++){
   const x=13+i*10;
   const fillW=Math.max(0,Math.min(9,totalPx-i*9));
-  if(fillW===9){box(x,243,9,8);box(x+1,244,2,1,0)}
+  if(fillW===9){box(x,174,9,8);box(x+1,175,2,1,0)}
   else{
-   for(let j=0;j<4;j++)box(x+1+2*j,249-2*j,1,2);
-   if(fillW>0){box(x,243,fillW,8);if(fillW>=3)box(x+1,244,2,1,0)}
+   for(let j=0;j<4;j++)box(x+1+2*j,180-2*j,1,2);
+   if(fillW>0){box(x,174,fillW,8);if(fillW>=3)box(x+1,175,2,1,0)}
   }
  }
 }
@@ -586,19 +582,7 @@ function resize(){
  const sal=parseFloat(cs.paddingLeft)||0,sar=parseFloat(cs.paddingRight)||0;
  const usableW=Math.max(1,vw-sal-sar);
  const usableH=Math.max(1,vh-sat-sab);
- const scale=Math.max(.1,Math.min(
-  usableW/W,
-  vh/H,
-  usableH/(CONTENT_BOT-CONTENT_TOP),
-  Math.max(1,vh-sat)/(H-CONTENT_TOP),
-  Math.max(1,vh-sab)/CONTENT_BOT
- ));
- const stageW=W*scale,stageH=H*scale;
- const stageX=sal+(usableW-stageW)/2;
- const minY=Math.max(0,sat-CONTENT_TOP*scale);
- const maxY=Math.min(vh-stageH,vh-sab-CONTENT_BOT*scale);
- const idealY=(vh-stageH)/2;
- const stageY=minY<=maxY?Math.max(minY,Math.min(maxY,idealY)):minY;
+ const scale=vw/W,stageW=vw,stageH=H*scale,stageX=0,stageY=-26*scale;
  stageEl.style.left=stageX+'px';
  stageEl.style.top=stageY+'px';
  stageEl.style.width=stageW+'px';

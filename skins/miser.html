@@ -18,7 +18,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #btn-history{left:5.6%;width:88.8%;top:67.3%;height:15.2%}
 nav{position:absolute;inset:0;pointer-events:none}
 nav button{bottom:4.1%;height:10.6%;width:20%}
-</style>
+button,nav{display:none!important}body{display:block;padding:0}main{position:absolute;left:0;top:0;width:100vw;margin:0}</style>
 <script>
 {let off=false;const real=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
 Object.defineProperty(document,'hidden',{configurable:true,get:()=>off||real.get.call(document)});
@@ -808,32 +808,30 @@ function drawManOver(){
 // === LAYER 8 & 9: CALLIGRAPHY TEXT + DAILY INFO + SPEECH BUBBLE ===
 function drawTextLayer(over,d,ready){
  const col=over?RED:INK;
- txt(over?'예산 초과':'남은 돈',195,224,15.5,over?RED2:INK2,800,SERIF);
+ txt(over?'예산 초과':'남은 돈',101,146,15.5,over?RED2:INK2,800,SERIF);
  if(ready&&d){
   const rawAmt=cleanStr(d.amount);
   const numStr=rawAmt?(over?(rawAmt.startsWith('-')?rawAmt:'-'+rawAmt):rawAmt):'';
-  brushNumWithUnit(numStr,278,66,col,312);
+  brushNumWithUnit(numStr,196,60,col,330);
  }
- txt('오늘 쓸 수 있는 돈',84,335,13,INK2,700,SANS,118);
+ txt('오늘 쓸 수 있는 돈',133,248,13,INK2,700,SANS,118);
  if(ready&&d){
   const rawToday=cleanStr(d.today);
-  fitTxt(rawToday?rawToday+'원':'',84,360,19.5,over?RED:INK,800,SERIF,116,10);
+  fitTxt(rawToday?rawToday+'원':'',133,272,19.5,over?RED:INK,800,SERIF,130,10);
  }
- P('M144 328V366',null,'#7c675044',1.1);
- txt('남은 날',174,335,13,INK2,700,SANS,54);
+ P('M210 240V280',null,'#7c675044',1.1);
+ txt('남은 날',257,248,13,INK2,700,SANS,54);
  if(ready&&d){
   const daysNum=Math.max(0,Math.round(Number(d.days)||0));
-  fitTxt(daysNum+'일',174,360,19.5,INK,800,SERIF,54,11);
+  fitTxt(daysNum+'일',257,272,19.5,INK,800,SERIF,54,11);
  }
 
  local(()=>{
   shadow(1.5,2.5,5,'#5a452a24');
-  const bubD=over
-   ?'M211 334Q212 321 227 321L352 320Q368 321 368 336L367 353Q366 367 351 367L278 367L266 381L261 367L226 367Q211 366 211 352Z'
-   :'M211 336Q211 322 227 322H352Q368 322 368 336V352Q368 366 352 366H276L264 380L259 366H227Q211 366 211 352Z';
+  const bubD='M212 28Q212 14 228 14H358Q374 14 374 28V40Q374 54 358 54H338L330 65L324 54H228Q212 54 212 40Z';
   inkFill(bubD,over?'#fdf4ef':'#fcf8ee',over?1.9:1.6,over?RED:INK2,.1);
   shadow();
-  txt(over?'두 번 쳐다봤구나!':'한 번만 쳐다보거라',290,345,13.5,over?RED2:INK,800,SERIF,144);
+  txt(over?'두 번 쳐다봤구나!':'한 번만 쳐다보거라',293,34,13.5,over?RED2:INK,800,SERIF,144);
  })
 }
 
@@ -906,8 +904,8 @@ const L={
  riceOver:makeBox(44,410,162,152,drawRiceOver),
  manOk:makeBox(156,370,182,194,drawManOk),
  manOver:makeBox(156,370,182,194,drawManOver),
- textOk:makeBox(10,198,374,198,()=>drawTextLayer(false,null,false)),
- textOver:makeBox(10,198,374,198,()=>drawTextLayer(true,null,false)),
+ textOk:makeBox(0,0,390,310,()=>drawTextLayer(false,null,false)),
+ textOver:makeBox(0,0,390,310,()=>drawTextLayer(true,null,false)),
  ledger:makeBox(24,598,342,98),
  badge:makeBox(256,714,70,48),
  seal:makeBox(304,192,74,74,drawSeal)
@@ -956,10 +954,8 @@ function render(t){
 
  // 1. Hanji background + ceiling + ledger frame + soban + 5 yeopjeon
  put(L.bg);
- put(L.ledger);
- put(L.badge);
 
- // 2. Rice bowl & steam
+ c.save();c.translate(172,60-372*.58);c.scale(.58,.58);
  put(L.riceOk,1-sceneSwap);
  drawSteam(t,1-sceneSwap,idle);
  put(L.riceOver,sceneSwap);
@@ -979,7 +975,8 @@ function render(t){
   });
  }
 
- // 4. Hanging Gulbi + Straw Rope + Leaping Cat
+ c.restore();
+ c.save();c.translate(101-195*.62,4-20*.62);c.scale(.62,.62);
  const pullAngle=-.23*smooth(p/.65);
  const jiggle=idle*spentImpulse*Math.sin((t-animStart)/95);
  const ropeAngle=(1-p)*sway+p*(pullAngle+tug)+jiggle;
@@ -1009,14 +1006,14 @@ function render(t){
   });
  }
 
- // 5. Calligraphic Brush Numbers + Today Info + Speech Bubble
+ c.restore();
  put(L.textOk,1-textSwap);
  put(L.textOver,textSwap);
 
  // 6. Vermilion Carved Seal Stamp (붉은 낙관 "예산 초과")
  if(sealDrop>0){
   const sc=1+(1-easeOutBack(sealDrop))*.45;
-  move(341,229,0,()=>{
+  move(341,260,0,()=>{
    c.scale(sc,sc);
    c.translate(-341,-229);
    put(L.seal,Math.min(1,sealDrop*1.6));

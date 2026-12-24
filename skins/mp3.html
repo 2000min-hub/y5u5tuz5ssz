@@ -46,7 +46,7 @@ button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .wheel .c:active{background:#e9eaeb}
 .wheel .c:focus-visible{border-radius:50%}
 @media (prefers-reduced-motion:reduce){#cv.die{animation:none}}
-</style><script>
+.wheel,.lcd button,.lcd-menu{display:none!important}.steel{height:760px}</style><script>
 {let off=false;const real=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
 Object.defineProperty(document,'hidden',{configurable:true,get:()=>off||real.get.call(document)});
 addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m)return;
@@ -124,17 +124,9 @@ let animFrom=0,animTo=0,animStart=0,animDur=420,rafId=0,animActive=false;
 const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)');
 
 function fit(){
- const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
- const sr=safeEl.getBoundingClientRect();
- const safeTop=Math.max(0,sr.top),safeBot=Math.max(0,h-sr.bottom);
- let s=Math.min(w/390,h/844);
- const availH=Math.max(100,h-safeTop-safeBot);
- if(528*s>availH)s=Math.min(s,availH/528);
- let top=(h-844*s)/2;
- if(top+140*s<safeTop)top=safeTop-140*s;
- if(top+668*s>h-safeBot)top=h-safeBot-668*s;
+ const s=innerWidth/390;
  st.style.transform=`scale(${s}) translateX(-50%)`;
- st.style.top=top+'px';
+ st.style.top=-98*s+'px';
 }
 addEventListener('resize',fit);fit();
 

@@ -76,6 +76,13 @@ nav button:nth-child(3) svg{width:34px;height:34px;stroke-width:3}
 .badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d91c18;color:#fff;font:800 11px/1 "Helvetica Neue","Apple SD Gothic Neo",sans-serif;letter-spacing:-.2px;display:none;align-items:center;justify-content:center;box-shadow:0 1px 2px #0005;pointer-events:none}
 .badge.show{display:flex}
 @media(prefers-reduced-motion:reduce){.lift{animation:none}}
+nav,.recent,.codes,#grain{display:none!important}
+header{top:37px;height:36px;border:0;font-size:15px}header svg{width:46px;height:35px}
+.label,.over .label{top:42px;font-size:19px}.amount{top:80px}
+html,body{background:none!important}.stats{top:172px;height:84px;border-bottom:0}.over .stats{top:164px;height:56px;border-bottom:0}
+.over .stats>div{font-size:13px;line-height:16px}.over .stats strong{margin:0;line-height:28px}
+.stamp{top:221px;height:36px;font-size:20px;border-width:3px;outline-offset:-6px;transform:rotate(-3deg);left:30px;right:30px}
+.lift{animation:none}
 </style>
 <script>
 {let off=false;const real=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
@@ -127,20 +134,8 @@ const daysEl=$('#days-val'),dailyEl=$('#daily'),recentBtn=$('#recent-btn'),recen
 const stampEl=$('.stamp'),inboxBtn=$('#inbox-btn'),badgeEl=$('#badge');
 
 function fit(){
-  const vw=innerWidth,vh=innerHeight;
-  const cs=getComputedStyle(safe);
-  const sat=parseFloat(cs.paddingTop)||0;
-  const sab=parseFloat(cs.paddingBottom)||0;
-  const sal=parseFloat(cs.paddingLeft)||0;
-  const sar=parseFloat(cs.paddingRight)||0;
-  const availW=Math.max(1,vw-sal-sar);
-  const availH=Math.max(1,vh-sat-sab);
-  const scale=Math.min(availW/390,vh/844,availH/744);
-  const left=sal+(availW-390*scale)/2;
-  let top=(vh-844*scale)/2;
-  if(top+62*scale<sat)top=sat-62*scale;
-  if(top+806*scale>vh-sab)top=vh-sab-806*scale;
-  main.style.transform='translate('+left.toFixed(2)+'px,'+top.toFixed(2)+'px) scale('+scale.toFixed(5)+')';
+  const s=innerWidth/390;
+  main.style.transform='translate(0,'+(-52*s).toFixed(2)+'px) scale('+s.toFixed(5)+')';
 }
 fit();
 addEventListener('resize',fit);
@@ -211,25 +206,7 @@ paper.style.webkitClipPath=initialClip;
 paper.style.clipPath=initialClip;
 
 function targetVisual(over,spent){
-  const s=Math.max(0,Math.min(1,Number.isFinite(spent)?spent:0));
-  if(over){
-    return{transform:'translateY(-83px) skewX(-.6deg)',overshoot:'translateY(-73px) skewX(-.7deg)',trim:0,crushed:true};
-  }
-  let rollY,trim;
-  if(s<=.59){
-    rollY=((.59-s)/.59)*31;
-    trim=0;
-  }else{
-    const t=(s-.59)/.41;
-    rollY=-14*t;
-    trim=8*t;
-  }
-  return{
-    transform:Math.abs(rollY)<.05?'none':'translateY('+rollY.toFixed(2)+'px)',
-    overshoot:'translateY('+(rollY+6).toFixed(2)+'px)',
-    trim,
-    crushed:false
-  };
+  return{transform:'none',overshoot:'translateY(6px)',trim:0,crushed:over};
 }
 
 function makeSmall(txt){
@@ -339,15 +316,14 @@ function renderData(d){
   daysEl.replaceChildren();
   if(d.days!=null&&Number.isFinite(Number(d.days))){
     daysEl.append(document.createTextNode(String(d.days)),makeSmall('일'));
-    fitText(daysEl,28,16,94);
+    fitText(daysEl,over?23:28,14,94);
   }
   dailyEl.replaceChildren();
   const todayStr=d.today!=null?String(d.today).trim():'';
   if(todayStr){
     dailyEl.append(document.createTextNode(todayStr),makeSmall('원'));
-    fitText(dailyEl,28,13,162);
+    fitText(dailyEl,over?23:28,13,162);
   }
-  renderRecent(d.recent);
   const pending=Math.max(0,Math.floor(Number(d.pending)||0));
   if(pending>0){
     badgeEl.textContent=pending>99?'99+':String(pending);

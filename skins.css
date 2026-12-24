@@ -1,0 +1,138 @@
+/* 스킨을 고르면 앱 전체가 입는 옷. 첫 화면 위쪽 그림은 skins/*.html, 나머지는 모두 여기다. */
+:root[data-skin][data-skin][data-skin]{color-scheme:light;--glass:var(--wall);--hero:300;--side:0px;--radius:12px;--on:var(--paper);--palette:0%;
+  --u:calc(min(100vw,430px)/390);--group:var(--wall);--bg:var(--wall);--surface:var(--paper)}
+:root[data-skin=ticket][data-skin][data-skin]{--wall:#ffc526;--wallInk:#3a2600;--paper:#fbfaf4;--field:#efece0;--press:#e4e0d0;--ink:#191917;--sub:#5c5a53;--line:#bdb9ab;
+  --blue:#8a3b00;--tint:#ffe28a;--accent:#191917;--on:#ffcf34;--green:#20693a;--mint:#e2efe0;--red:#a3120e;--pink:#f8e2dc;--amber:#7d4300;--cream:#fff0c4;--hero:300;--side:calc(35*var(--u));--radius:4px}
+:root[data-skin=tissue][data-skin][data-skin]{--wall:#abcebd;--wallInk:#123d2e;--paper:#fafaf4;--field:#eceee4;--press:#dfe4d8;--ink:#1c3a2f;--sub:#4d6a5c;--line:#c9d0c3;
+  --blue:#0f5f43;--tint:#d6eadd;--accent:#186049;--on:#fffef2;--green:#0f6a48;--mint:#dcefe3;--red:#943728;--pink:#f6e3dd;--amber:#7d4a08;--cream:#f8eed6;--hero:312;--side:calc(51.6*var(--u));--radius:10px}
+:root[data-skin=miser][data-skin][data-skin]{--wall:#eee2c8;--wallInk:#3a2113;--paper:#f8f0dc;--field:#efe3c8;--press:#e4d5b4;--ink:#2e2218;--sub:#6a553c;--line:#cbb88f;
+  --blue:#8f2a1c;--tint:#f0d9c4;--accent:#9f231b;--on:#fbf3df;--green:#3f6432;--mint:#e2e8cc;--red:#9f231b;--pink:#f5ddd0;--amber:#7f4a10;--cream:#f7e6bd;--hero:300;--radius:3px}
+:root[data-skin=pet][data-skin][data-skin]{--wall:#b9c790;--wallInk:#122728;--paper:#b9c790;--field:#a9b87f;--press:#9fae76;--ink:#122728;--sub:#2b4442;--line:#122728;
+  --blue:#122728;--tint:#a0af77;--accent:#122728;--on:#c6d39c;--green:#122728;--mint:#a9b87f;--red:#122728;--pink:#a9b87f;--amber:#122728;--cream:#a9b87f;--hero:334;--radius:0px}
+:root[data-skin=pet][data-over][data-skin]{color-scheme:dark;--wall:#1f3231;--wallInk:#b9c790;--paper:#1f3231;--field:#2e4540;--press:#3a524a;--ink:#c2cf99;--sub:#a3b181;--line:#a3b181;
+  --blue:#c2cf99;--tint:#3a524a;--accent:#b9c790;--on:#122728;--green:#c2cf99;--mint:#2e4540;--red:#c2cf99;--pink:#2e4540;--amber:#c2cf99;--cream:#2e4540}
+:root[data-skin=mp3][data-skin][data-skin]{--wall:#efeeea;--wallInk:#1b2654;--paper:#b5d4f6;--field:#a3c6ec;--press:#90b7e2;--ink:#1b2654;--sub:#33457c;--line:#7fa3d0;
+  --blue:#1b2654;--tint:#8fb6e4;--accent:#1b2654;--on:#fff;--green:#0d5040;--mint:#a6d6d3;--red:#8a1230;--pink:#dcc5dc;--amber:#5b3400;--cream:#d6dcd6;--hero:272;--radius:7px}
+
+/* 공통 */
+[data-skin] body{background:var(--wall);background-size:auto;font-weight:500}
+[data-skin] header,[data-skin] nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-skin] header,[data-skin] header .link{color:var(--wallInk)}
+[data-skin] .sectionTitle,[data-skin] .foot,[data-skin] main>.empty,[data-skin] main>.empty small,[data-skin] main>.loading,[data-skin] main>.link,[data-skin] main>h2{color:var(--wallInk)}
+[data-skin] .sectionTitle,[data-skin] .foot{font-weight:600}
+[data-skin] .card,[data-skin] .fields,[data-skin] input,[data-skin] textarea,[data-skin] .categories button,[data-skin] .categories button>span,[data-skin] .symbol,[data-skin] .segments,[data-skin] .segments button{border-radius:var(--radius)}
+[data-skin] .primary,[data-skin] .primary:enabled:active{background:var(--accent);color:var(--on)}
+[data-skin] .calendar .today .num{background:var(--tint);color:var(--ink)}
+[data-skin] .calendar button[aria-pressed=true] .num,[data-skin] .calendar .today[aria-pressed=true] .num{background:var(--accent);color:var(--on)}
+[data-skin] #toast{background:var(--accent);color:var(--on);border-radius:var(--radius)}
+[data-skin] #toast button{color:var(--on);text-decoration:underline}
+[data-skin] nav{border-top:0}
+[data-skin] nav .plus{flex:none;width:56px;height:56px;margin:-9px 5px 0;border-radius:18px;background:var(--accent);color:var(--on)}
+[data-skin] nav .plus svg{width:28px;height:28px;stroke-width:2.6}
+nav .plus{display:none}[data-skin] nav .plus{display:grid}[data-skin] header .add{display:none}
+.skin-note{display:none}[data-skin] .skin-note{display:block}
+.swatch{width:26px;height:26px;border-radius:8px;flex:none;margin-right:10px;border:1px solid #0003}
+.swatch.water{background:linear-gradient(#cfe6fa 45%,#1e58b8 46%)}.swatch.miser{background:linear-gradient(#3a2113 20%,#eee2c8 21%)}
+.swatch.tissue{background:linear-gradient(#abcebd 25%,#fafaf4 26%)}.swatch.pet{background:#b9c790;border:3px solid #122728}
+.swatch.ticket{background:linear-gradient(90deg,#ffc526 22%,#fbfaf4 23% 77%,#ffc526 78%)}.swatch.mp3{background:linear-gradient(#b5d4f6 48%,#efeeea 49%)}
+
+/* 첫 화면: 그림(iframe) 위에 투명 버튼을 겹치고, 바로 아래로 달력이 이어진다 */
+.skin{display:block;width:100%;height:calc(var(--hero)*var(--u));margin-bottom:calc(var(--hero)*var(--u)*-1);border:0;pointer-events:none}
+.skin[hidden]{display:none}
+.skin-stage,.skin-stage:enabled:active{position:relative;display:block;width:100%;height:calc(var(--hero)*var(--u));background:none;border-radius:0}
+.skin-sheet{position:relative;margin:0 var(--side);padding:8px 0 14px;background:var(--paper);min-height:calc(100dvh - var(--hero)*var(--u) - 130px)}
+.skin-sheet .calendar{margin:0 6px;padding-bottom:8px}
+.skin-sheet .calendar button{height:47px;padding-top:2px;gap:1px}
+.skin-sheet .notice{min-height:34px;margin:0 10px 6px;width:calc(100% - 20px);font-size:12px;border-radius:var(--radius)}
+.skin-sheet .row,.skin-sheet .daily h2{padding-left:12px;padding-right:12px}
+.skin-sheet .row+.row:before{left:57px}
+.skin-sheet .summary{padding:12px 14px}
+
+/* 번호표: 노란 발권기와 영수증 */
+[data-skin=ticket] body{background:linear-gradient(114deg,#ffd03a,#ffc21a 60%,#f0a90c)}
+[data-skin=ticket] header{background:#ffc930}
+[data-skin=ticket] nav{background:linear-gradient(#b97a14,#f0ac10 14%,#ffc631);box-shadow:0 -1px #8d5a08}
+[data-skin=ticket] nav button{color:#3a2600}[data-skin=ticket] nav [aria-current]{color:#191917;font-weight:800}
+[data-skin=ticket] nav .plus{background:linear-gradient(135deg,#3a3936,#191917);color:#ffcf34;box-shadow:0 3px #0006}
+[data-skin=ticket] .skin-sheet,[data-skin=ticket] .card{background:linear-gradient(97deg,#eae8de,#fffef8 10%,#fbfbf5 70%,#efeee9 96%,#fffdf8)}
+[data-skin=ticket] .skin-sheet,[data-skin=ticket] main>.card{margin-bottom:22px;box-shadow:3px 4px 8px #7a470040}
+[data-skin=ticket] .card{overflow:visible}
+[data-skin=ticket] .skin-sheet:after,[data-skin=ticket] main>.card:after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:6px;background:linear-gradient(135deg,#f6f4ec 50%,#0000 51%) 0 0/9px 6px,linear-gradient(225deg,#f6f4ec 50%,#0000 51%) 0 0/9px 6px}
+[data-skin=ticket] main>.card{position:relative}
+[data-skin=ticket] .skin-home .skin-sheet .calendar{border-top:2px dashed var(--ink);padding-top:4px}
+[data-skin=ticket] .daily,[data-skin=ticket] .row+.row:before,[data-skin=ticket] .settings button,[data-skin=ticket] .settings .line,[data-skin=ticket] .review details,[data-skin=ticket] .actions{border-top-style:dashed}
+[data-skin=ticket] .daily{border-top:2px dashed var(--ink)}
+[data-skin=ticket] .settings button:first-child,[data-skin=ticket] .settings .line:first-child,[data-skin=ticket] .settings button>.line{border:0}
+[data-skin=ticket] [class*=c]{--c:#191917}
+[data-skin=ticket] .segments{background:#c98a0c}
+
+/* 휴지: 타일 벽과 두루마리 */
+[data-skin=tissue] body{background:linear-gradient(#abcebd22,#abcebd22),url(./skins/tile.png) 50% 0/calc(215*var(--u)) auto}
+[data-skin=tissue] header{background:#b4d4c4}
+[data-skin=tissue] nav{background:linear-gradient(#fdfdf8,#e6ebe2);box-shadow:0 -2px 7px #1b4a3444}
+[data-skin=tissue] nav .plus{background:linear-gradient(150deg,#5caa83,#197456 50%,#095640);box-shadow:0 3px 5px #0a3d2c66}
+[data-skin=tissue] .skin-sheet,[data-skin=tissue] main>.card,[data-skin=tissue] dialog{background:radial-gradient(circle at 50% 50%,#d9ddd070 1px,#0000 1.8px) 0 0/11px 11px,radial-gradient(circle at 50% 50%,#d9ddd070 1px,#0000 1.8px) 5.5px 5.5px/11px 11px,linear-gradient(90deg,#e4e6dc,#f8f8ef 2%,#fffffa 17%,#fafaf4 52%,#f4f4ed 83%,#eeefe7 96%,#dcded3)}
+[data-skin=tissue] .skin-sheet,[data-skin=tissue] main>.card{box-shadow:5px 5px 11px -1px #1b4a3455}
+[data-skin=tissue] .skin-home .skin-sheet{padding-top:10px}
+[data-skin=tissue] .skin-sheet .calendar{margin:0 3px;border-top:1.5px dashed #9aa79b}
+[data-skin=tissue] .daily{border-top:1.5px dashed #9aa79b}
+[data-skin=tissue] .skin-sheet .calendar button{font-size:9.5px;letter-spacing:-.05em}
+[data-skin=tissue][data-over] .skin-home .skin-sheet{padding-top:16px;clip-path:polygon(0 9px,4% 5px,9% 8px,15% 3px,21% 6px,28% 1px,34% 5px,41% 3px,47% 8px,55% 4px,61% 9px,68% 5px,75% 10px,82% 6px,89% 11px,95% 8px,100% 12px,100% 100%,0 100%);transform:rotate(-.5deg)}
+[data-skin=tissue][data-over] .skin-home .skin-sheet .calendar{border-top:0}
+
+/* 자린고비: 한지 장부 */
+[data-skin=miser] body{background:url(./skins/paper.png) 0 0/256px,linear-gradient(#f3ead5,#ecdfc2)}
+[data-skin=miser] body,[data-skin=miser] button,[data-skin=miser] dialog{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif;font-weight:700}
+[data-skin=miser] body input,[data-skin=miser] body textarea{font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+[data-skin=miser] header{background:linear-gradient(#53321e,#3a2113 80%,#24130a)}[data-skin=miser] header,[data-skin=miser] header .link{color:#f0dcae}
+[data-skin=miser] nav{background:linear-gradient(#5a3822,#3a2113 12%,#24130a);box-shadow:0 -3px 7px #2413}
+[data-skin=miser] nav button{color:#d9bf8c}[data-skin=miser] nav [aria-current]{color:#ffe5a8}
+[data-skin=miser] nav .plus{border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6452f,#a02417 70%);color:#ffeec4;box-shadow:0 0 0 2px #d9a441,0 3px 5px #0008}
+[data-skin=miser] .skin-sheet{background:none;padding:0 12px 14px}
+[data-skin=miser] .skin-sheet .calendar{margin:0;border:1.5px solid #5a4430;box-shadow:inset 0 0 0 2.5px #f5ecd6,inset 0 0 0 3.2px #5a443088;padding:6px 5px;background:#fbf5e466}
+[data-skin=miser] .skin-sheet .notice{margin:0 0 7px;width:100%}
+[data-skin=miser] .daily{border:0;margin-top:8px}
+[data-skin=miser] .card,[data-skin=miser] dialog{background:url(./skins/paper.png) 0 0/256px,#f8f0dc}
+[data-skin=miser] main>.card{border:1.5px solid #5a4430;box-shadow:inset 0 0 0 2.5px #f8f0dc,inset 0 0 0 3.2px #5a443066}
+[data-skin=miser] .sheetHead{background:#f1e6cb}
+[data-skin=miser] .num{border-radius:50%}
+
+/* 다마고치: 한 색 액정 */
+[data-skin=pet] body,[data-skin=pet] dialog{background:repeating-linear-gradient(#0000 0 1.5px,#1831260f 1.5px 2px),repeating-linear-gradient(90deg,#0000 0 1.5px,#1831260f 1.5px 2px),var(--wall)}
+[data-skin=pet] header{background:var(--wall)}
+[data-skin=pet] body{font-weight:650}
+[data-skin=pet] nav{background:var(--wall);border-top:4px double var(--ink)}
+[data-skin=pet] nav button,[data-skin=pet] nav [aria-current]{color:var(--ink)}
+[data-skin=pet] nav button{border-radius:0}
+[data-skin=pet] nav [aria-current]{background:var(--ink);color:var(--wall)}
+[data-skin=pet] nav .plus{border-radius:10px;margin-top:-4px;width:50px;height:50px;box-shadow:0 0 0 2px var(--wall),0 0 0 4px var(--ink)}
+[data-skin=pet] .skin-sheet{background:none;padding-top:0}
+[data-skin=pet] .weekday{border-bottom:2px solid var(--ink);margin-bottom:2px;color:var(--ink)}
+[data-skin=pet] main>.card,[data-skin=pet] .notice,[data-skin=pet] .segments,[data-skin=pet] .privacy{border:2px solid var(--ink);background:none}
+[data-skin=pet] .daily{border-top:2px dotted var(--ink)}
+[data-skin=pet] .num,[data-skin=pet] .calendar button{border-radius:0}
+[data-skin=pet] .calendar button:nth-child(7n+1) .num:not(button[aria-pressed=true] .num){color:var(--ink)}
+[data-skin=pet] svg{stroke-linecap:square;stroke-linejoin:miter;stroke-width:2.2}
+[data-skin=pet] [class*=c]{--c:var(--ink)}
+[data-skin=pet] .segments [aria-pressed=true]{background:var(--ink);color:var(--wall);box-shadow:none}
+[data-skin=pet] .count{background:var(--ink);color:var(--wall);border-radius:0;box-shadow:0 0 0 1px var(--wall)}
+[data-skin=pet] .symbol{background:none;border:2px solid var(--ink)}
+
+/* 추억의 MP3: 흰 몸체, 파란 액정, 휠 */
+[data-skin=mp3] body{background:linear-gradient(90deg,#e4e3e0 calc(6*var(--u)),#8f8c85 0 calc(7.4*var(--u)),#f5f4f0 0 calc(100% - 7.6*var(--u)),#98958e 0 calc(100% - 6.2*var(--u)),#e4e3e0 0)}
+[data-skin=mp3] header{background:#e9e8e4}
+[data-skin=mp3] .skin-sheet,[data-skin=mp3] main>.card,[data-skin=mp3] main>.segments{border:5px solid #23262b;background:var(--paper);box-shadow:0 0 0 .7px #bdbab2,0 1px 0 1px #fff}
+[data-skin=mp3] .skin-sheet{margin:8px calc(17*var(--u)) 16px;border-radius:9px}
+[data-skin=mp3] main>.card,[data-skin=mp3] main>.segments{margin-left:3px;margin-right:3px}
+[data-skin=mp3] .segments [aria-pressed=true],[data-skin=mp3] .settings button:enabled:active,[data-skin=mp3] .row:enabled:active{background:#1b2654;color:#fff}
+[data-skin=mp3] nav{inset:auto 0 calc(var(--bottom)*.6 + 8px);width:calc(100% - 34px);max-width:396px;padding:0 8px;border-radius:40px;background:linear-gradient(200deg,#c9c8c2,#d3d2cc 50%,#dcdbd5);box-shadow:inset 0 .8px 1px #8a877e,inset 0 0 0 .6px #a9a69d,0 3px 12px #0003}
+[data-skin=mp3] nav button{color:#4b4a46;height:58px}[data-skin=mp3] nav [aria-current]{color:#1b2654}
+[data-skin=mp3] nav .plus{width:66px;height:66px;margin:-4px 4px;border-radius:50%;background:linear-gradient(200deg,#eae9e3,#fbfaf7);color:#4b4a46;box-shadow:0 0 0 .7px #a6a39a,inset 0 1px 2px #cfccc3}
+[data-skin=mp3] body{padding-bottom:calc(92px + var(--bottom))}
+[data-skin=mp3] #toast{bottom:calc(var(--bottom) + 84px)}
+[data-skin=mp3] .bar{border:1.5px solid var(--ink)}
+
+@media(prefers-contrast:more){[data-skin]{--sub:var(--ink)}}
+/* 그림 아래쪽을 흐려 달력과 이어지게 */
+[data-skin=miser] .skin,[data-skin=pet] .skin{-webkit-mask-image:linear-gradient(#000 calc(100% - 12px),#0000);mask-image:linear-gradient(#000 calc(100% - 12px),#0000)}
+[data-skin=ticket] .skin-home .skin-sheet{background:linear-gradient(#ebe9e2,#ebe9e200 46px),linear-gradient(97deg,#eae8de,#fffef8 10%,#fbfbf5 70%,#efeee9 96%,#fffdf8);box-shadow:8px 6px 14px -2px #72370055}

@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid #073f32;outline-offset:-2px;border-radius
 .hit-history{top:52.5%;height:28.5%}
 nav{position:absolute;left:2.5%;width:95%;top:83.2%;height:11.8%;display:flex}
 nav button{flex:1;min-width:44px;min-height:44px}
-</style>
+button,nav{display:none!important}html,body{background:none!important}main{position:absolute!important;left:0;margin:0!important}</style>
 <script>
 {let off=false;const real=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
 Object.defineProperty(document,'hidden',{configurable:true,get:()=>off||real.get.call(document)});
@@ -126,9 +126,8 @@ const tileUrl=makeBathTileUrl();
 document.body.style.backgroundImage='linear-gradient(156deg, rgba(255,253,232,0.14) 0%, rgba(50,119,93,0.13) 50%, rgba(36,89,69,0.27) 100%), url("'+tileUrl+'")';
 
 function fit(){
- const w=safe.clientWidth||window.innerWidth,h=safe.clientHeight||window.innerHeight,ratio=390/844;
- let mw,mh;
- if(w/h>ratio){mh=h;mw=h*ratio}else{mw=w;mh=w/ratio}
+ const mw=window.innerWidth*1.12,mh=mw*844/390;
+ main.style.left=-window.innerWidth*.06+'px';main.style.top=-84*mw/390+'px';
  main.style.width=mw+'px';main.style.height=mh+'px';
  const sc=mw/390;
  document.body.style.backgroundSize='100% 100%, '+(192*sc).toFixed(2)+'px '+(96*sc).toFixed(2)+'px';
@@ -242,7 +241,7 @@ tissue('M67 150'+edge+'L323 150Z',149,700);
 perf(445);
 
 const scrapBg=layer(390,460,0,140);
-tissue('M67 166'+rag(409,21,4.4)+'L323 166Z',164,444);
+tissue('M67 166'+rag(332,12,3.4)+'L323 166Z',164,444);
 
 const stubBg=layer(390,320,0,415);
 const topEdge=rag(450,10,2.3).slice(1).split('L').reverse().join('L');
@@ -252,7 +251,7 @@ const fold=layer(264,108,63,147);
 c.save();c.clip(new Path2D('M67 151H323V249H67Z'));
 rect(67,151,256,98,vertical(151,98,'#77796a1d','#9397862d','#66695549','#f9faf200','#ffffff00'));
 path('M67 218 Q159 223 323 218L323 238Q180 231 67 238Z',vertical(218,20,'#777c6a22','#ffffff6b','#ffffff00'));
-perf(219);c.restore();
+c.restore();
 
 const rollMax=(function(){
  let el=layer(420,340,0,0),r=R_MAX,w=W_MAX,t=Y-r;
@@ -376,11 +375,10 @@ function drawHeroAmount(amountStr,y,col){
 }
 
 function drawBalance(d,over){
- const col=over?'#943728':green,y=over?262:322,v=over?360:403;
- label('남은 돈',195,y-51,17,800,col);
+ const col=over?'#943728':green,y=over?247:276,v=over?300:327;
+ label(over?'예산 초과':'남은 돈',195,y-(over?44:43),16,800,col);
  if(d){
   drawHeroAmount(d.amount,y,col);
-  if(over)label('초과',195,y+49,22,900,col)
  }
  label('오늘 쓸 수 있는 돈',152,v-14,14,600,ink,'center',132);
  label('남은 날',266,v-14,14,600,ink,'center',74);
@@ -424,7 +422,7 @@ function drawRecent(d){
 
 function rollMetrics(s){
  const u=Math.max(0,Math.min(1,1-s));
- const r=R_CORE+(R_MAX-R_CORE)*Math.pow(u,ROLL_GAMMA);
+ const r=R_CORE+(58-R_CORE)*Math.pow(u,ROLL_GAMMA);
  return {r,w:r*W_RATIO}
 }
 
@@ -446,7 +444,6 @@ function rebuildNormalSheet(d){
  clearLayer(unrolled);
  draw(sheetBg);
  drawBalance(d,false);
- drawRecent(d);
  draw(fold);
  drapeDirty=true
 }
@@ -511,7 +508,7 @@ function paint(t){
  draw(wall);
  const wave=reduced.matches?0:Math.sin(t*.00155);
  const kick=Math.sin(p*pi);
- const sway=wave*.003+kick*.037;
+ const sway=kick*.037;
  if(p<1){
   const effR=m.r+(32-m.r)*p;
   const effW=m.w+(10-m.w)*p;
@@ -521,8 +518,7 @@ function paint(t){
  }
  if(p>0){
   const a=Math.max(0,2*p-1);
-  hang(stub,450,-.034+wave*.005-kick*.16,kick*56,1,a);
-  hang(scrap,175,.024+sway*2,0,1,a);
+  hang(scrap,175,.012+sway*2,0,1,a);
   hang(tube,Y,0,0,1+kick*.45,Math.min(1,2*p))
  }
  draw(base);

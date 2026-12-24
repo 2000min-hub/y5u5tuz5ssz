@@ -1,10 +1,10 @@
 import {mountBudget} from './budget.js'
 import {backend} from './api.js'
 import {preview} from './demo.js'
-import {categories,states,pad,seoul,fishCount,bounds,shift,won,compact,valid,totals,comparisonRange,bulkCandidates,isRefund,resumedDate,people,share,splitLabel} from './lib.js'
+import {categories,states,pad,seoul,fishCount,budgetState,bounds,shift,won,compact,valid,totals,comparisonRange,bulkCandidates,isRefund,resumedDate,people,share,splitLabel} from './lib.js'
 import {el,icon,btn,field,choices,badge,color,sheet,busy,toast,confirmAction} from './ui.js'
 import {settings,login,initTheme} from './account.js'
-import {currentSkin,showSkin,hideSkin,skinData,demoSkin} from './skin.js'
+import {currentSkin,showSkin,hideSkin,skinData,demoSkin,dress} from './skin.js'
 
 const params=new URLSearchParams(location.search)
 const demo=['localhost','127.0.0.1'].includes(location.hostname) &&
@@ -31,14 +31,14 @@ function unmount() {
   header.className=''
 }
 const currentHome=()=>tab===0&&month===today().slice(0,7)
-// detail: 스킨 대신 달력과 내역이 있는 기본 홈을 볼 때
-let rows=[], pending=[], version=0, deferred=false, detail=false, skinFailed=false
+let rows=[], pending=[], version=0, deferred=false, skinFailed=false
 function show() {
   if(!db.email) {
     unmount()
     hideSkin(true)
     ++version
-    tab=0;detail=false;skinFailed=false
+    tab=0;skinFailed=false
+    dress(false,false)
     filter='전체';focusCategory=''
     document.querySelector('#toast').replaceChildren()
     rows=[];pending=[]
@@ -51,7 +51,6 @@ function go(i) {
   // 스킨을 못 열었어도 다른 탭에 다녀오면 다시 시도한다.
   if(i)skinFailed=false
   tab=i
-  detail=false
   filter='전체'
   focusCategory=''
   scrollTo(0,0)
@@ -60,7 +59,6 @@ function go(i) {
 function navigate(m) {
   if(!/^\d{4}-\d\d$/.test(m)||m<'1000-01'||m>'9998-12') return
   month=m
-  detail=true
   date=today().startsWith(m)?today():m+'-01'
   focusCategory=''
   scrollTo(0,0)
@@ -74,7 +72,7 @@ function pickMonth() {
 }
 function chrome() {
   document.body.className=tab?'grouped':''
-  nav.replaceChildren(...tabs.map((v,i)=>{
+  const menu=tabs.map((v,i)=>{
     const b=btn(icon(v),()=>go(i))
     b.append(el('span','',v))
     if(i===tab)b.setAttribute('aria-current','page')
@@ -83,12 +81,15 @@ function chrome() {
       b.setAttribute('aria-label','확인 '+pending.length+'건')
     }
     return b
-  }))
+  })
+  // 스킨을 입으면 위쪽 추가 버튼 대신 메뉴 가운데 버튼을 쓴다(skins.css).
+  menu.splice(2,0,btn(icon('추가'),()=>edit(),'plus','거래 추가'))
+  nav.replaceChildren(...menu)
   header.replaceChildren()
   if(tab<2) {
     header.append(btn(icon('이전'),()=>navigate(shift(month,-1)),'link','이전 달'),
       btn(monthTitle(month),pickMonth,'month'),btn(icon('다음'),()=>navigate(shift(month,1)),'link','다음 달'),
-      btn(icon('추가'),()=>edit(),'link push','거래 추가'))
+      btn(icon('추가'),()=>edit(),'link push add','거래 추가'))
   } else header.append(el('h1','',tab===2?'확인 필요':'설정'))
 }
 function empty(title,desc,action,name='홈') {
@@ -124,27 +125,17 @@ async function reload() {
       btn('다시 시도',reload,'link'),'경고'))
   }
 }
-function skinGo(to) {
-  if(to==='add')edit()
-  else if(to==='budget')editBudget()
-  else if(to==='history'||to==='failed') {
-    detail=true
-    if(to==='failed'){skinFailed=true;toast('스킨을 열지 못해 기본 화면으로 보여드려요')}
-    scrollTo(0,0);unmount();render()
-  } else if(to==='category')go(1)
-  else if(to==='inbox')go(2)
-  else if(to==='settings')go(3)
+function skinFail() {
+  skinFailed=true
+  toast('스킨 그림을 열지 못했어요. 기록은 그대로예요')
+  render()
 }
 function render() {
   const skin=currentSkin()
-  if(currentHome()&&budget&&!detail&&!skinFailed&&skin!=='water') {
-    heroKey=balanceKey()
-    document.body.className='skin-home'
-    header.replaceChildren();nav.replaceChildren();main.replaceChildren()
-    showSkin(skin,skinData(budget,totals(rows).net,rows,pending.length,today()),skinGo)
-    return
-  }
-  hideSkin(skin==='water'||(currentHome()&&!budget))
+  const now=currentHome()&&budget?budgetState(budget,totals(rows).net,today()):null
+  // 초과 옷은 이번 달 예산을 넘겼을 때만. 예산을 모르는 탭에서는 마지막 상태를 둔다.
+  dress(now?now.remaining<0n:tab===0||budget===null&&tab===3?false:undefined)
+  if(!now||skinFailed||skin==='water')hideSkin(skin==='water'||(currentHome()&&!budget))
   chrome()
   main.replaceChildren()
   if(tab===0)home()
@@ -181,7 +172,22 @@ function home() {
     days.get(k).push(r)
   }
   let content=main
-  if(currentHome()&&budget) {
+  const skin=currentSkin()
+  if(skin!=='water') {
+    content=el('div','skin-sheet')
+    if(currentHome()&&budget&&!skinFailed) {
+      document.body.className='skin-home'
+      heroKey=balanceKey()
+      const net=totals(rows).net, d=skinData(budget,net,today())
+      showSkin(skin,d,skinFail)
+      main.append(btn('',editBudget,'skin-stage',(d.over?'이번 달 예산 '+d.amount+'원 초과':'이번 달 남은 돈 '+d.amount+'원')+
+        ', 오늘 쓸 수 있는 돈 '+d.today+'원, '+d.days+'일 남음, 이번 달 지출 '+won(net)+', 한 달 예산 편집'))
+    } else {
+      content.append(summary())
+      if(currentHome()&&!budget)content.append(btn(budget===undefined?'예산 다시 불러오기':'한 달 예산 정하기',editBudget,'link budget-set'))
+    }
+    main.append(content)
+  } else if(currentHome()&&budget) {
     document.body.className='budget-home'
     content=el('div','budget-calendar')
     heroKey=balanceKey()
