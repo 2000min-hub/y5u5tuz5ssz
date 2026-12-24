@@ -137,6 +137,9 @@ dialog::backdrop{background:#0006}
 .sheetHead .link{justify-self:end}
 .sheetBody{padding:16px var(--edge) max(24px,var(--bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .sheetBody p{line-height:1.6}
+.setupStep{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.setupStep a{display:grid;place-items:center;border-radius:10px;text-decoration:none}
+.setupStep .copy+small{margin-top:6px}
 .copy{background:var(--field);border-radius:10px;padding:4px 10px}
 .copy button{flex:none;font-size:13px}
 .amount{border-bottom:1px solid var(--line);font-weight:700;font-size:32px;margin:0 0 20px}
@@ -189,3 +192,12 @@ dialog::backdrop{background:#0006}
 .split .segments{margin:8px 0}
 .split .segments button{font-size:12px;padding:0;min-width:0}
 .split .hint{padding:0}
+.skin{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:3;background:var(--bg)}
+.skin[hidden]{display:none}
+.skin-home{overflow:hidden}
+.settings.skins small{display:block;max-width:none;text-align:left;margin-top:2px}
+.skins .line{min-height:62px}
+.skins .check{color:var(--blue);font-weight:700;font-size:18px}
+.safe-probe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.skin-home #offline{position:fixed;top:var(--top);left:0;right:0;z-index:4}
+body:has(dialog.reauth) .skin{visibility:hidden}

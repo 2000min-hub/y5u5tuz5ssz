@@ -1,3 +1,4 @@
+import {skins,currentSkin,chooseSkin} from './skin.js'
 import {endpoint} from './api.js'
 import {won,seoul,shift,bounds,csv} from './lib.js'
 import {el,btn,field,icon,sheet,busy,toast,confirmAction} from './ui.js'
@@ -141,6 +142,17 @@ async function exportFile(db,period,month,current) {
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
+function skinPicker(update) {
+  const {d,body}=sheet('스킨')
+  body.append(el('p','muted','첫 화면의 모습만 바뀌어요. 기록과 예산은 그대로예요.'),
+    el('section','card settings skins',...skins.map(([id,name,note])=>{
+      const b=btn(el('span','line',el('span','grow',name,el('small','',note)),el('span','check',id===currentSkin()?'✓':'')),()=>{
+        chooseSkin(id);d.close();update();toast(name+' 스킨으로 바꿨어요')
+      })
+      b.setAttribute('aria-pressed',id===currentSkin())
+      return b
+    })))
+}
 export function settings(main,db,month,today,show,demo,budget,editBudget) {
   const group=(name,...items)=>main.append(el('h2','sectionTitle',name),el('section','card settings',...items))
   const row=(name,value)=>el('label','line',name,value)
@@ -167,6 +179,11 @@ export function settings(main,db,month,today,show,demo,budget,editBudget) {
   if(demo)main.append(el('p','privacy','미리보기 · 데이터와 토큰은 임시 예시입니다.'))
   group('예산',btn(el('span','line','한 달 예산',el('small','',budget===undefined?'다시 조회':budget?won(budget):'설정 안 함',icon('다음'))),editBudget))
   main.append(el('small','foot','하루 한도를 지킨 날마다 물고기가 한 마리씩 늘어요.'))
+  const skinName=el('small','')
+  const showName=()=>skinName.replaceChildren(el('span','',skins.find(([id])=>id===currentSkin())[1]),icon('다음'))
+  showName()
+  group('꾸미기',btn(el('span','line','스킨',skinName),()=>skinPicker(showName)))
+  if(!budget)main.append(el('small','foot','스킨은 한 달 예산을 정하면 첫 화면에 나타나요.'))
   group('iOS 단축어 연동',tokens,btn(el('span','line','단축어 설정 방법',icon('다음')),guide))
   main.append(el('small','foot','토큰은 발급 직후 한 번만 표시됩니다.'))
   load()

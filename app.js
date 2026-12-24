@@ -4,11 +4,13 @@ import {preview} from './demo.js'
 import {categories,states,pad,seoul,fishCount,bounds,shift,won,compact,valid,totals,comparisonRange,bulkCandidates,isRefund,resumedDate,people,share,splitLabel} from './lib.js'
 import {el,icon,btn,field,choices,badge,color,sheet,busy,toast,confirmAction} from './ui.js'
 import {settings,login,initTheme} from './account.js'
+import {currentSkin,showSkin,hideSkin,skinData,demoSkin} from './skin.js'
 
 const params=new URLSearchParams(location.search)
 const demo=['localhost','127.0.0.1'].includes(location.hostname) &&
   params.get('demo')==='1'
 initTheme(demo)
+if(demo)demoSkin()
 const now=()=>demo?'2026-12-23T18:30:00':seoul(Date.now())
 const today=()=>now().slice(0,10)
 const main=document.querySelector('main'), header=document.querySelector('header'), nav=document.querySelector('nav')
@@ -29,12 +31,14 @@ function unmount() {
   header.className=''
 }
 const currentHome=()=>tab===0&&month===today().slice(0,7)
-let rows=[], pending=[], version=0, deferred=false
+// detail: 스킨 대신 달력과 내역이 있는 기본 홈을 볼 때
+let rows=[], pending=[], version=0, deferred=false, detail=false, skinFailed=false
 function show() {
   if(!db.email) {
     unmount()
+    hideSkin(true)
     ++version
-    tab=0
+    tab=0;detail=false;skinFailed=false
     filter='전체';focusCategory=''
     document.querySelector('#toast').replaceChildren()
     rows=[];pending=[]
@@ -44,7 +48,10 @@ function show() {
   } else reload()
 }
 function go(i) {
+  // 스킨을 못 열었어도 다른 탭에 다녀오면 다시 시도한다.
+  if(i)skinFailed=false
   tab=i
+  detail=false
   filter='전체'
   focusCategory=''
   scrollTo(0,0)
@@ -53,6 +60,7 @@ function go(i) {
 function navigate(m) {
   if(!/^\d{4}-\d\d$/.test(m)||m<'1000-01'||m>'9998-12') return
   month=m
+  detail=true
   date=today().startsWith(m)?today():m+'-01'
   focusCategory=''
   scrollTo(0,0)
@@ -92,6 +100,7 @@ async function reload() {
   // Keep the last frame in place while refreshing the same account and month.
   if(!currentHome()||heroKey!==balanceKey()){
     unmount()
+    hideSkin()
     chrome()
     main.replaceChildren(el('p','loading','불러오는 중…'))
   }
@@ -109,12 +118,33 @@ async function reload() {
   } catch {
     if(id!==version)return
     unmount()
+    hideSkin()
     chrome()
     main.replaceChildren(empty('내역을 불러오지 못했습니다','연결을 확인한 뒤 다시 시도해 주세요.',
       btn('다시 시도',reload,'link'),'경고'))
   }
 }
+function skinGo(to) {
+  if(to==='add')edit()
+  else if(to==='budget')editBudget()
+  else if(to==='history'||to==='failed') {
+    detail=true
+    if(to==='failed'){skinFailed=true;toast('스킨을 열지 못해 기본 화면으로 보여드려요')}
+    scrollTo(0,0);unmount();render()
+  } else if(to==='category')go(1)
+  else if(to==='inbox')go(2)
+  else if(to==='settings')go(3)
+}
 function render() {
+  const skin=currentSkin()
+  if(currentHome()&&budget&&!detail&&!skinFailed&&skin!=='water') {
+    heroKey=balanceKey()
+    document.body.className='skin-home'
+    header.replaceChildren();nav.replaceChildren();main.replaceChildren()
+    showSkin(skin,skinData(budget,totals(rows).net,rows,pending.length,today()),skinGo)
+    return
+  }
+  hideSkin(skin==='water'||(currentHome()&&!budget))
   chrome()
   main.replaceChildren()
   if(tab===0)home()
