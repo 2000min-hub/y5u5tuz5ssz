@@ -2,6 +2,8 @@ import {el,btn} from './ui.js'
 
 // 추억의 MP3: 첫 화면 전체가 기기 한 대다. 액정은 점 172×206개짜리 그림이고,
 // 누르기와 읽기는 그 위에 겹친 투명한 진짜 버튼이 맡는다.
+// 한글은 점 하나를 넷으로 쪼개 찍어야 획이 뭉개지지 않는다.
+const FINE=2
 const W=172, H=206, SHOWN=7, ROW=22
 const INK='#16233a', PAPER='#b4cbdc', NIGHT='#1a2740', GLOW='#b9cfe0'
 // 숫자는 어느 폰에서나 같게 보이도록 점으로 직접 찍는다.
@@ -58,26 +60,28 @@ function painter(x,ink,bg) {
     }
   }
   if(!unit){
-    const c=el('canvas');c.width=W;c.height=20
+    const c=el('canvas');c.width=W*FINE;c.height=20*FINE
     unit=c.getContext('2d',{willReadFrequently:true})
   }
-  // 한글은 작게 쓴 글씨를 점으로 바꿔 찍는다.
+  x.setTransform(FINE,0,0,FINE,0,0)
+  x.imageSmoothingEnabled=false
+  const wide=s=>Math.ceil(unit.measureText(s).width/FINE)
   function text(s,a,b,{size=12,c=ink,at='left',max=W}={}) {
-    unit.font=`600 ${size}px "Apple SD Gothic Neo",sans-serif`
+    unit.font=`500 ${size*FINE}px "Apple SD Gothic Neo",sans-serif`
     unit.textBaseline='top'
     s=[...s].slice(0,40).join('')
-    if(unit.measureText(s).width>max) {
-      while(s&&unit.measureText(s+'…').width>max)s=[...s].slice(0,-1).join('')
+    if(wide(s)>max) {
+      while(s&&wide(s+'…')>max)s=[...s].slice(0,-1).join('')
       s=s.trimEnd()+'…'
     }
-    const n=Math.min(W,Math.ceil(unit.measureText(s).width))
-    unit.clearRect(0,0,W,20)
+    const n=Math.min(W,wide(s)), w=W*FINE, h=20*FINE, dot=1/FINE
+    unit.clearRect(0,0,w,h)
     unit.fillStyle='#000'
-    unit.fillText(s,0,2)
+    unit.fillText(s,0,2*FINE)
     if(at==='right')a-=n
     if(at==='center')a-=n>>1
-    const d=unit.getImageData(0,0,W,20).data
-    for(let j=0;j<20;j++)for(let i=0;i<=n&&i<W;i++)if(d[(j*W+i)*4+3]>112)px(a+i,b+j,1,1,c)
+    const d=unit.getImageData(0,0,w,h).data
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>115)px(a+i*dot,b+j*dot,dot,dot,c)
     return a+n
   }
   return {px,num,tiny,text,bg,ink}
@@ -127,7 +131,7 @@ function calendar(p) {
   if(m.today!==undefined) {
     const end=num(m.today,text('오늘',6,53,{size:11})+2,55)
     text('원',end,53,{size:11})
-    const a=text('일 남음',W-6,53,{size:11,at:'right'})-Math.ceil(unit.measureText('일 남음').width)
+    const a=text('일 남음',W-6,53,{size:11,at:'right'})-Math.ceil(unit.measureText('일 남음').width/FINE)
     num(String(m.left),a-1-largeWidth(String(m.left),1),55)
   } else text(m.note,6,53,{size:11,max:160})
   areas.push(hit(m.summary,0,18,W,50,m.budget))
@@ -164,7 +168,7 @@ function list(p) {
     else if(r.value) {
       const digits=/^[-\d,]+$/.test(r.value)
       if(digits){const w=largeWidth(r.value,1);num(r.value,right-w,y+8,1,c);room2-=w+6}
-      else {text(r.value,right,y+4,{c,at:'right',size:12,max:60});room2-=Math.ceil(unit.measureText(r.value).width)+6}
+      else {text(r.value,right,y+4,{c,at:'right',size:12,max:60});room2-=Math.ceil(unit.measureText(r.value).width/FINE)+6}
     }
     text(r.name,6,y+3,{size:13,c,max:room2})
     areas.push(hit(r.label||r.name+(r.value&&r.value!=='>'?' '+r.value:''),0,y,W,ROW,()=>{index=top+i;draw();r.run()},on))
@@ -215,13 +219,13 @@ function draw(move=0) {
   const after=copy(screen),began=performance.now()
   function step(now) {
     const t=Math.min(1,Math.max(0,(now-began)/190)),d=Math.round(W*(1-(1-t)**2))*move
-    x.drawImage(before,-d,0);x.drawImage(after,W*move-d,0)
+    x.drawImage(before,-d,0,W,H);x.drawImage(after,W*move-d,0,W,H)
     if(t<1)slide=requestAnimationFrame(step)
   }
   step(began)
 }
 function copy(from) {
-  const c=el('canvas');c.width=W;c.height=H
+  const c=el('canvas');c.width=W*FINE;c.height=H*FINE
   c.getContext('2d').drawImage(from,0,0)
   return c
 }
@@ -312,8 +316,8 @@ function fit() {
   const s=getComputedStyle(root),ratio=window.devicePixelRatio||1
   const wide=root.clientWidth-26,high=root.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)
   // 점 하나가 화면 점 여러 개와 딱 맞아야 글씨가 번지지 않는다.
-  let n=Math.floor(Math.min(wide/W,2.34)*ratio)
-  while(n>ratio&&H*n/ratio+12+200>high)n--
+  let n=Math.floor(Math.min(wide/W,2.34)*ratio/FINE)*FINE
+  while(n>ratio&&n>FINE&&H*n/ratio+12+200>high)n-=FINE
   const dot=Math.max(1,n)/ratio
   root.style.setProperty('--dot',dot+'px')
   root.style.setProperty('--wheel',clamp(high-H*dot-12-28,Math.min(300,root.clientWidth-84))+'px')
@@ -322,7 +326,7 @@ export function mountPlayer(main,next) {
   model=next
   if(needHelp()&&view==='cal')view='help'
   if(!playerOn()) {
-    screen=el('canvas');screen.width=W;screen.height=H
+    screen=el('canvas');screen.width=W*FINE;screen.height=H*FINE
     screen.setAttribute('aria-hidden','true')
     hits=el('div','mp3-hits');live=el('div','mp3-say');live.setAttribute('role','status')
     const glass=el('div','mp3-glass',screen,hits)

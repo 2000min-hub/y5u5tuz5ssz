@@ -15,13 +15,17 @@ export function currentSkin(){
   if(saved)try {memory=localStorage.getItem(key)||memory} catch {}
   return skins.some(([id])=>id===memory)?memory:'water'
 }
+// 시계와 배터리가 있는 맨 윗줄도 스킨 색으로 이어지게 한다.
+const tops={miser:'#3a2113',tissue:'#abcebd',pet:'#b9c790',ticket:'#ffc526',mp3:'#f8f6f0'}
+function top(color){document.querySelector('meta[name=theme-color]')?.setAttribute('content',color)}
 // 앱 전체가 고른 스킨의 색과 재질을 입는다. 모양은 skins.css에 있다.
 export function dress(over,on=true){
   const set=document.documentElement.dataset, id=currentSkin()
-  if(!on||id==='water'){delete set.skin;delete set.over;return}
+  if(!on||id==='water'){delete set.skin;delete set.over;top('');return}
   set.skin=id
   if(over===true)set.over=''
   if(over===false)delete set.over
+  top(id==='pet'&&set.over===''?'#1f3231':tops[id])
 }
 // 데모에서 고른 스킨은 저장하지 않는다.
 export function demoSkin(){saved=false}
