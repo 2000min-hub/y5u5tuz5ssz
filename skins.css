@@ -30,6 +30,9 @@
 [data-skin] nav .plus{flex:none;width:56px;height:56px;margin:-9px 5px 0;border-radius:18px;background:var(--accent);color:var(--on)}
 [data-skin] nav .plus svg{width:28px;height:28px;stroke-width:2.6}
 nav .plus{display:none}[data-skin] nav .plus{display:grid}[data-skin] header .add{display:none}
+/* 메뉴를 누를 때 스킨과 안 어울리는 네모 대신 살짝 흐려진다 */
+[data-skin] nav button:not(.plus):not([aria-current]):enabled:active,[data-skin] header button:enabled:active{background:none;opacity:.5}
+[data-skin] nav .plus:enabled:active{transform:scale(.94)}
 .skin-note{display:none}[data-skin] .skin-note{display:block}
 .swatch{width:26px;height:26px;border-radius:8px;flex:none;margin-right:10px;border:1px solid #0003}
 .swatch.water{background:linear-gradient(#cfe6fa 45%,#1e58b8 46%)}.swatch.miser{background:linear-gradient(#3a2113 20%,#eee2c8 21%)}
@@ -153,9 +156,11 @@ nav .plus{display:none}[data-skin] nav .plus{display:grid}[data-skin] header .ad
 .mp3-wheel svg{display:block;width:calc(var(--wheel)*.125);height:auto;margin:auto;fill:currentColor;stroke:none}
 .mp3 .mp3-menu,.mp3 .mp3-play{left:30%;width:40%;height:30%;z-index:1}.mp3 .mp3-menu{top:0;padding-bottom:8%}.mp3 .mp3-play{bottom:0;padding-top:8%}
 .mp3 .mp3-back,.mp3 .mp3-next{top:22%;width:32%;height:56%}.mp3 .mp3-back{left:0;padding-right:5%}.mp3 .mp3-next{right:0;padding-left:5%}
-.mp3-wheel button:not(.mp3-center):enabled:active{color:#16233a}
+/* 누르면 네모가 아니라 손가락 자리만 살짝 눌린 듯 어두워진다 */
+.mp3 button{-webkit-tap-highlight-color:transparent}
+.mp3 .mp3-wheel button:not(.mp3-center):enabled:active{color:#45484b;background:radial-gradient(closest-side,#00000026,#00000012 55%,#0000)}
 .mp3 .mp3-center{inset:32%;z-index:2;border-radius:50%;color:#aaa9a5;background:radial-gradient(circle at 50% 65%,#fffefa,#efede7);box-shadow:0 0 0 1px #97999b,inset 0 2px 4px #0002}
-.mp3 .mp3-center:enabled:active{background:#e4e1d8;box-shadow:0 0 0 1px #97999b,inset 0 3px 7px #0004}
+.mp3 .mp3-wheel .mp3-center:enabled:active{background:#e4e1d8;box-shadow:0 0 0 1px #97999b,inset 0 3px 7px #0004}
 .mp3-center:before,.mp3-center:after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:2px;background:currentColor}
 .mp3-center:after{width:2px;height:16px}
 .mp3[data-view=day] .mp3-center:before,.mp3[data-view=day] .mp3-center:after,.mp3[data-view=menu] .mp3-center:before,.mp3[data-view=menu] .mp3-center:after,.mp3[data-view=help] .mp3-center:before,.mp3[data-view=help] .mp3-center:after{display:none}
