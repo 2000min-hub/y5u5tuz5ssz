@@ -117,6 +117,10 @@ export function backend(expired) {
     async issued() {
       return (await rest('ingest_tokens?select=created_at&revoked_at=is.null&limit=1'))[0]?.created_at
     },
+    async removeAccount() {
+      await rest('rpc/delete_my_account','POST',{})
+      save(null)
+    },
     rotate(issue) {return rest('rpc/'+(issue?'issue':'revoke')+'_ingest_token','POST',{})}
   }
 }

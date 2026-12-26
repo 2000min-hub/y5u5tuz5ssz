@@ -1,3 +1,4 @@
+import {features} from './config.js'
 import {skins,currentSkin,chooseSkin,dress} from './skin.js'
 import {endpoint} from './api.js'
 import {won,seoul,shift,bounds,csv} from './lib.js'
@@ -24,7 +25,7 @@ export function login(db,show,expiredEmail) {
     change.textContent=signup?'계정이 있으면 로그인':'처음이면 계정 만들기'
   }
   mode()
-  form.append(logo,el('h1','','가계부'),el('p','muted','1인용 개인 지출 기록'),email,el('div','password',pw,toggle),info,submit)
+  form.append(logo,el('h1','','가계부'),el('p','muted','카드값이 한눈에 보이는 가계부'),email,el('div','password',pw,toggle),info,submit)
   let modal
   if(expiredEmail) {
     modal=el('dialog','reauth',form)
@@ -62,18 +63,29 @@ export function login(db,show,expiredEmail) {
     },info)
   }
 }
-function copyRow(value,label) {
+function copyRow(value,label,status) {
   const code=el('code','',value)
-  const b=btn('복사',async()=>{
-    try {await navigator.clipboard.writeText(value);b.textContent='복사됨'}
+  async function copy(manual) {
+    try {
+      await navigator.clipboard.writeText(value)
+      if(status)status.textContent='키를 복사했어요. 이 화면에서만 다시 복사할 수 있어요.'
+      else b.textContent='복사됨'
+    }
     catch {
+      if(!manual) {
+        status.textContent='자동 복사가 안 됐어요. 위의 ‘복사’를 눌러 주세요.'
+        return
+      }
       const range=document.createRange()
       range.selectNodeContents(code)
       const selection=getSelection()
       selection.removeAllRanges();selection.addRange(range)
       b.textContent='직접 복사'
+      if(status)status.textContent='선택된 키를 직접 복사해 주세요.'
     }
-  },'link',label+' 복사')
+  }
+  const b=btn('복사',()=>copy(true),'link',label+' 복사')
+  if(status)copy(false)
   return el('div','copy',code,b)
 }
 function guide() {
@@ -85,8 +97,8 @@ function guide() {
     el('h3','','2. URL 요청 설정'),
     el('p','','URL의 콘텐츠를 가져오는 동작에서 아래 주소와 POST 방식을 사용하세요.'),
     copyRow(endpoint,'주소'),el('h3','','3. 요청 헤더'),
-    el('p','','발급한 토큰으로 <토큰> 부분을 바꾸세요. Bearer 뒤에 공백 한 칸을 둡니다.'),
-    copyRow('Authorization','인증 헤더 이름'),copyRow('Bearer <토큰>','인증 헤더 값'),
+    el('p','','발급한 키로 <키> 부분을 바꾸세요. Bearer 뒤에 공백 한 칸을 둡니다.'),
+    copyRow('Authorization','인증 헤더 이름'),copyRow('Bearer <키>','인증 헤더 값'),
     copyRow('Content-Type','형식 헤더 이름'),copyRow('application/json','형식 헤더 값'),
     el('h3','','4. JSON 본문'),
     el('p','','각 필드에 알림 변수를 연결하세요. 앱 이름과 제목·부제목·본문 중 하나 이상이 필요합니다.'))
@@ -98,10 +110,74 @@ function guide() {
     el('h3','','6. 예산 경고음과 진동'),
     el('p','','‘URL 콘텐츠’에서 sound를 한 번 더 읽으세요. ‘조건문’에서 sound가 ‘값을 가지고 있음’일 때만 ‘사운드 재생’과 ‘기기 진동’을 실행하세요. 울려야 할 때만 sound가 들어옵니다.'))
 }
-function tokenDisplay(secret) {
-  const {body}=sheet('단축어 토큰')
-  body.append(el('p','','이 화면에서만 볼 수 있습니다. 닫기 전에 복사해 단축어에 넣어 주세요.'),
-    copyRow(secret,'토큰'))
+// 이번 달에 자동으로 들어온 마지막 거래. 연결이 살아 있는지 보여 준다.
+async function lastAuto(db,today) {
+  const rows=await db.rows(bounds(today.slice(0,7)))
+  return rows.filter(t=>t.source!=='manual').sort((a,b)=>Date.parse(b.occurred_at)-Date.parse(a.occurred_at))[0]
+}
+const shortDate=v=>{const s=seoul(v);return Number(s.slice(5,7))+'월 '+Number(s.slice(8,10))+'일 '+s.slice(11,16)}
+const steps=items=>{const list=el('ol','steps');for(const v of items)list.append(el('li','',...v));return list}
+const key=name=>el('b','',name)
+async function connect(db,today,refresh) {
+  const {d,body,error}=sheet('카드 자동 기록')
+  const page=el('div','guide')
+  body.append(page)
+  function show(n,title,...items) {
+    page.replaceChildren(...(n?[el('small','guideStep',n+' / 3')]:[]),el('h3','',title),...items)
+  }
+  function start() {
+    async function issue() {
+      const secret=await db.rotate(true)
+      const status=el('small','','복사하는 중…')
+      status.setAttribute('role','status')
+      show(1,'키를 복사했는지 보세요',el('p','','이 키가 있어야 내 가계부로 들어와요. 다른 사람에게 보여 주지 마세요.'),
+        copyRow(secret,'키',status),status,btn('다음',install,'primary full'))
+      refresh()
+    }
+    const make=async()=>{
+      if(await db.issued())
+        confirmAction('키 다시 만들기','키를 새로 만들면 지금 연결된 단축어가 멈춰요. 잘 되고 있으면 그대로 두세요.','새로 만들기',issue)
+      else await issue()
+    }
+    show(1,'키 만들기',el('p','','카드 알림이 오면 가계부에 저절로 적혀요. 세 단계면 끝나요.'),
+      btn('키 만들고 복사',()=>busy(d,make,error),'primary full'),
+      el('small','','카드 알림의 내용은 기록과 중복 확인을 위해 가계부 서버에 저장돼요.'+(features.accountRemoval?' 설정에서 계정을 삭제하면 모두 지워져요.':'')))
+  }
+  function install() {
+    const get=el('a','primary full','단축어 받기')
+    get.href='./ledger-auto.shortcut'
+    show(2,'단축어 받기',steps([['아래 ',key('단축어 받기'),'를 눌러요.'],['키를 물으면 빈칸을 길게 눌러 ',key('붙여넣기'),'를 해요.'],[key('단축어 추가'),'를 눌러요.']]),
+      get,btn('추가했어요',turnOn,'full'),btn('이전',start,'link full'))
+  }
+  function turnOn() {
+    show(3,'알림이 오면 켜지게 하기',steps([['아이폰 ',key('단축어'),' 앱에서 ',key('가계부 자동기록'),'을 열고 ',key('편집'),'을 눌러요.'],
+      ['아래 검색창에서 ',key('자동화'),'를 찾아 ',key('알림'),'을 골라요.'],['흐린 글자 ',key('앱'),'을 눌러 내 카드 앱을 골라요.'],['왼쪽 위 뒤로 가기를 누르면 저장돼요.']]),
+      el('p','privacy','카카오톡으로 카드 알림을 받으면 ‘필터 추가’에 카드사 이름을 꼭 넣으세요. 안 넣으면 개인 대화도 서버로 가요.'),
+      btn('다 했어요',done,'primary full'),btn('이전',install,'link full'))
+  }
+  function done() {
+    show(0,'끝났어요',el('p','','다음에 카드를 쓰면 저절로 적혀요. 설정의 ‘카드 자동 기록’에서 마지막 기록을 볼 수 있어요.'),
+      el('p','muted','안 적히면 카드 앱의 알림이 켜져 있는지 먼저 보세요.'),btn('닫기',()=>d.close(),'primary full'))
+  }
+  function connected(last) {
+    show(0,last?'잘 되고 있어요':'첫 기록을 기다리고 있어요',
+      el('p','',last?'마지막 기록 · '+shortDate(last.occurred_at)+' '+(last.merchant||'가맹점 미상'):'이번 달에는 아직 저절로 적힌 거래가 없어요.'),
+      btn('자동화 켜는 법 다시 보기',turnOn,'full'),
+      el('details','',el('summary','muted','문제가 있을 때'),
+        btn('처음부터 다시 연결하기',start,'link full'),
+        btn('직접 만드는 법(고급)',guide,'link full'),
+        btn('연결 끊기',()=>confirmAction('연결 끊기','카드를 써도 저절로 적히지 않게 돼요. 이미 적힌 내역은 그대로예요.','연결 끊기',async()=>{
+          await db.rotate(false)
+          toast('연결을 끊었어요')
+          refresh();start()
+        }),'danger full')))
+  }
+  show(0,'확인하는 중…')
+  try {
+    const [stamp,last]=await Promise.all([db.issued(),lastAuto(db,today)])
+    if(stamp)connected(last)
+    else start()
+  } catch {show(0,'연결 상태를 불러오지 못했어요',btn('닫고 다시 열기',()=>{d.close();connect(db,today,refresh)},'full'))}
 }
 function select(labels,value,change) {
   const s=el('select')
@@ -153,55 +229,45 @@ function skinPicker(update) {
       return b
     })))
 }
+function exportSheet(db,month,current) {
+  const {d,body,error}=sheet('내역 파일로 받기')
+  const period=select({month:month.replace('-','년 ')+'월',current:'이번 달',last:'지난달',year:'올해 전체',all:'전부'},'month',()=>{})
+  body.append(el('p','muted','엑셀이나 숫자 앱에서 열 수 있어요.'),
+    el('section','card settings',el('label','line','기간',period)),
+    btn('파일 받기',()=>busy(d,()=>exportFile(db,period.value,month,current),error),'primary full'))
+}
 export function settings(main,db,month,today,show,demo,budget,editBudget) {
-  const group=(name,...items)=>main.append(el('h2','sectionTitle',name),el('section','card settings',...items))
-  const row=(name,value)=>el('label','line',name,value)
-  const tokens=el('div')
-  async function load() {
-    tokens.replaceChildren(el('small','line','토큰 상태 확인 중…'))
-    try {
-      const stamp=await db.issued()
-      async function rotate(issue) {
-        const secret=await db.rotate(issue)
-        if(issue)tokenDisplay(secret)
-        else toast('토큰을 폐기했습니다')
-        load()
-      }
-      function ask(issue) {
-        const label=issue?'재발급':'폐기'
-        confirmAction('토큰 '+label,'기존 토큰을 사용하는 단축어가 더 이상 작동하지 않습니다.',label,()=>rotate(issue))
-      }
-      tokens.replaceChildren(row('단축어 토큰',el('small','',stamp?seoul(stamp).slice(0,10)+' 발급':'발급 안 됨')))
-      if(stamp)tokens.append(btn('토큰 재발급',()=>ask(true),'danger'),btn('토큰 폐기',()=>ask(false),'danger'))
-      else tokens.append(btn('토큰 발급',()=>busy(tokens,()=>rotate(true)),'link'))
-    } catch {tokens.replaceChildren(btn('토큰 상태 다시 확인',load,'link'))}
+  const list=(...items)=>main.append(el('section','card settings',...items))
+  const line=(name,value,run,cls)=>{
+    const state=value instanceof Node?value:el('small','',value)
+    return btn(el('span','line',name,el('span','state',state,icon('다음'))),run,cls)
   }
-  if(demo)main.append(el('p','privacy','미리보기 · 데이터와 토큰은 임시 예시입니다.'))
-  group('예산',btn(el('span','line','한 달 예산',el('small','',budget===undefined?'다시 조회':budget?won(budget):'설정 안 함',icon('다음'))),editBudget))
-  main.append(el('small','foot','하루 한도를 지킨 날마다 물고기가 한 마리씩 늘어요.'))
-  const skinName=el('small','')
-  const showName=()=>skinName.replaceChildren(el('span','',skins.find(([id])=>id===currentSkin())[1]),icon('다음'))
+  if(demo)main.append(el('p','privacy','미리보기 · 데이터와 키는 임시 예시입니다.'))
+  const skinName=el('small'), auto=el('small','','확인 중…')
+  const showName=()=>{skinName.textContent=skins.find(([id])=>id===currentSkin())[1]}
   showName()
-  group('꾸미기',btn(el('span','line','스킨',skinName),()=>skinPicker(showName)))
-  main.append(el('small','foot skin-note','스킨을 입는 동안에는 스킨 색이 먼저예요. 화면 모드는 물 스킨에서 바뀌어요.'))
-  if(!budget)main.append(el('small','foot','한 달 예산을 정하면 첫 화면에 스킨 그림이 나타나요.'))
-  group('iOS 단축어 연동',tokens,btn(el('span','line','단축어 설정 방법',icon('다음')),guide))
-  main.append(el('small','foot','토큰은 발급 직후 한 번만 표시됩니다.'))
+  async function load() {
+    try {
+      const [stamp,last]=await Promise.all([db.issued(),lastAuto(db,today)])
+      auto.textContent=!stamp?'연결하기':last?'잘 되고 있어요':'기록 기다리는 중'
+    } catch {auto.textContent='눌러서 확인'}
+  }
+  list(line('한 달 예산',budget===undefined?'다시 불러오기':budget?won(budget):'정하기',editBudget),
+    line('스킨',skinName,()=>skinPicker(showName)),
+    line('카드 자동 기록',auto,()=>connect(db,today,load)))
   load()
-  const current=today.slice(0,7)
-  const period=select({month:month.replace('-','년 ')+'월',current:'이번 달',last:'지난 달',year:'올해 전체',all:'전체 기간'},'month',()=>{})
-  const download=btn('CSV 파일 내보내기',()=>busy(download.parentNode,async()=>{
-    download.textContent='내보내는 중…'
-    try {await exportFile(db,period.value,month,current)}
-    finally {download.textContent='CSV 파일 내보내기'}
-  }),'link')
-  group('데이터 내보내기',row('내보낼 기간',period),download)
-  main.append(el('small','foot','UTF-8(BOM) · 미확인 거래도 상태와 함께 포함하며 환불은 음수로 표시합니다.'))
-  group('화면 및 계정',row('화면 모드',select({system:'시스템',light:'라이트',dark:'다크'},document.documentElement.dataset.theme||'system',theme)),
-    row('로그인 계정',el('small','',db.email)),
+  if(!budget)main.append(el('small','foot','한 달 예산을 정하면 남은 돈이 첫 화면에 나와요.'))
+  list(el('label','line water-only','화면 밝기',select({system:'아이폰 설정대로',light:'밝게',dark:'어둡게'},document.documentElement.dataset.theme||'system',theme)),
+    line('내역 파일로 받기','',()=>exportSheet(db,month,today.slice(0,7))))
+  list(el('div','line','로그인',el('small','',db.email)),
     btn('로그아웃',()=>confirmAction('로그아웃','이 기기에서 로그아웃할까요?','로그아웃',async()=>{
       const revoked=db.logout()
       show()
       if(await revoked===false)alert('이 기기에서 로그아웃했습니다. 서버 세션을 폐기하지 못했습니다.')
-    }),'danger'))
+    }),'danger'),
+    ...(demo||features.accountRemoval?[btn('계정 삭제',()=>confirmAction('계정 삭제','모든 거래, 예산, 키가 완전히 지워지고 되돌릴 수 없어요. 필요하면 먼저 내역을 파일로 받아 두세요.','모두 지우고 계정 삭제',async()=>{
+      await db.removeAccount()
+      show()
+      toast('계정과 모든 기록을 지웠습니다')
+    }),'danger')]:[]))
 }

@@ -38,6 +38,7 @@ export function preview(spent,fish) {
     get email(){return email},
     async login(value,pw,signup){if(!signup) email=value;return !signup},
     async logout(){email=null},
+    async removeAccount(){email=null},
     async issued(){return issued},
     async rotate(issue){
       issued=issue?'2026-12-23T18:30:00+09:00':null

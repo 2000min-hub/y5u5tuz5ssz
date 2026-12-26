@@ -339,7 +339,7 @@ export function mountPlayer(main,next) {
       if(Math.abs(dx)>60&&Math.abs(dy)<35){e.preventDefault();skip(dx>0?-1:1)}
       else if(view!=='cal'&&Math.abs(dy)>30){e.preventDefault();step(-Math.round(dy/35)||-Math.sign(dy))}
     }
-    root=el('section','mp3',el('div','mp3-lcd',glass),wheel(),live)
+    root=el('section','mp3-box',el('div','mp3-lcd',glass),wheel(),live)
     // 키보드에서는 화살표가 휠을 대신한다.
     root.onkeydown=e=>{
       const n={ArrowRight:1,ArrowDown:view==='cal'?7:1,ArrowLeft:-1,ArrowUp:view==='cal'?-7:-1}[e.key]

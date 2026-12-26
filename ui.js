@@ -78,6 +78,9 @@ export function sheet(title,close='닫기') {
   d.onclose=()=>{d.replaceChildren();d.remove()}
   document.body.append(d)
   d.showModal()
+  // 열자마자 '닫기'에 테두리가 생기지 않게 창 자체에 초점을 둔다.
+  d.tabIndex=-1
+  d.focus()
   return {d,head,body,error}
 }
 export function toast(message,undo) {
