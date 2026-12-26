@@ -11,8 +11,8 @@
   --blue:#122728;--tint:#a0af77;--accent:#122728;--on:#c6d39c;--green:#122728;--mint:#a9b87f;--red:#122728;--pink:#a9b87f;--amber:#122728;--cream:#a9b87f;--hero:334;--radius:0px}
 :root[data-skin=pet][data-over][data-skin]{color-scheme:dark;--wall:#1f3231;--wallInk:#b9c790;--paper:#1f3231;--field:#2e4540;--press:#3a524a;--ink:#c2cf99;--sub:#a3b181;--line:#a3b181;
   --blue:#c2cf99;--tint:#3a524a;--accent:#b9c790;--on:#122728;--green:#c2cf99;--mint:#2e4540;--red:#c2cf99;--pink:#2e4540;--amber:#c2cf99;--cream:#2e4540}
-:root[data-skin=mp3][data-skin][data-skin]{--wall:#efeeea;--wallInk:#1b2654;--paper:#b5d4f6;--field:#a3c6ec;--press:#90b7e2;--ink:#1b2654;--sub:#33457c;--line:#7fa3d0;
-  --blue:#1b2654;--tint:#8fb6e4;--accent:#1b2654;--on:#fff;--green:#0d5040;--mint:#a6d6d3;--red:#8a1230;--pink:#dcc5dc;--amber:#5b3400;--cream:#d6dcd6;--hero:272;--radius:7px}
+:root[data-skin=mp3][data-skin][data-skin]{--wall:#f3f1ea;--wallInk:#16233a;--paper:#b4cbdc;--field:#a3bccf;--press:#90abc0;--ink:#16233a;--sub:#2f4159;--line:#16233a55;
+  --blue:#16233a;--tint:#98b3c8;--accent:#16233a;--on:#cfe0ec;--green:#0d5040;--mint:#a6d6d3;--red:#8a1230;--pink:#dcc5dc;--amber:#5b3400;--cream:#d6dcd6;--radius:2px}
 
 /* 공통 */
 [data-skin] body{background:var(--wall);background-size:auto;font-weight:500}
@@ -34,7 +34,7 @@ nav .plus{display:none}[data-skin] nav .plus{display:grid}[data-skin] header .ad
 .swatch{width:26px;height:26px;border-radius:8px;flex:none;margin-right:10px;border:1px solid #0003}
 .swatch.water{background:linear-gradient(#cfe6fa 45%,#1e58b8 46%)}.swatch.miser{background:linear-gradient(#3a2113 20%,#eee2c8 21%)}
 .swatch.tissue{background:linear-gradient(#abcebd 25%,#fafaf4 26%)}.swatch.pet{background:#b9c790;border:3px solid #122728}
-.swatch.ticket{background:linear-gradient(90deg,#ffc526 22%,#fbfaf4 23% 77%,#ffc526 78%)}.swatch.mp3{background:linear-gradient(#b5d4f6 48%,#efeeea 49%)}
+.swatch.ticket{background:linear-gradient(90deg,#ffc526 22%,#fbfaf4 23% 77%,#ffc526 78%)}.swatch.mp3{background:radial-gradient(circle at 50% 74%,#fff 9%,#c6c8ca 10% 24%,#0000 25%),linear-gradient(#b4cbdc 48%,#f3f1ea 49%)}
 
 /* 첫 화면: 그림(iframe) 위에 투명 버튼을 겹치고, 바로 아래로 달력이 이어진다 */
 .skin{display:block;width:100%;height:calc(var(--hero)*var(--u));margin-bottom:calc(var(--hero)*var(--u)*-1);border:0;pointer-events:none}
@@ -118,19 +118,49 @@ nav .plus{display:none}[data-skin] nav .plus{display:grid}[data-skin] header .ad
 [data-skin=pet] .count{background:var(--ink);color:var(--wall);border-radius:0;box-shadow:0 0 0 1px var(--wall)}
 [data-skin=pet] .symbol{background:none;border:2px solid var(--ink)}
 
-/* 추억의 MP3: 흰 몸체, 파란 액정, 휠 */
-[data-skin=mp3] body{background:linear-gradient(90deg,#e4e3e0 calc(6*var(--u)),#8f8c85 0 calc(7.4*var(--u)),#f5f4f0 0 calc(100% - 7.6*var(--u)),#98958e 0 calc(100% - 6.2*var(--u)),#e4e3e0 0)}
-[data-skin=mp3] header{background:#e9e8e4}
-[data-skin=mp3] .skin-sheet,[data-skin=mp3] main>.card,[data-skin=mp3] main>.segments{border:5px solid #23262b;background:var(--paper);box-shadow:0 0 0 .7px #bdbab2,0 1px 0 1px #fff}
-[data-skin=mp3] .skin-sheet{margin:8px calc(17*var(--u)) 16px;border-radius:9px}
-[data-skin=mp3] main>.card,[data-skin=mp3] main>.segments{margin-left:3px;margin-right:3px}
-[data-skin=mp3] .segments [aria-pressed=true],[data-skin=mp3] .settings button:enabled:active,[data-skin=mp3] .row:enabled:active{background:#1b2654;color:#fff}
-[data-skin=mp3] nav{inset:auto 0 calc(var(--bottom)*.6 + 8px);width:calc(100% - 34px);max-width:396px;padding:0 8px;border-radius:40px;background:linear-gradient(200deg,#c9c8c2,#d3d2cc 50%,#dcdbd5);box-shadow:inset 0 .8px 1px #8a877e,inset 0 0 0 .6px #a9a69d,0 3px 12px #0003}
-[data-skin=mp3] nav button{color:#4b4a46;height:58px}[data-skin=mp3] nav [aria-current]{color:#1b2654}
-[data-skin=mp3] nav .plus{width:66px;height:66px;margin:-4px 4px;border-radius:50%;background:linear-gradient(200deg,#eae9e3,#fbfaf7);color:#4b4a46;box-shadow:0 0 0 .7px #a6a39a,inset 0 1px 2px #cfccc3}
+/* 추억의 MP3: 흰 몸체, 흑백 액정, 휠 */
+[data-skin=mp3] body{background:#f3f1ea}
+[data-skin=mp3] header{background:#f6f4ee}
+[data-skin=mp3] main>.card,[data-skin=mp3] main>.segments{border:4px solid #8d9296;border-radius:5px;background:var(--paper);box-shadow:inset 0 2px 5px #0b1a2a55,0 1px 0 #fff}
+[data-skin=mp3] main>.summary strong,[data-skin=mp3] .amount{font-weight:600}
+[data-skin=mp3] .segments [aria-pressed=true],[data-skin=mp3] .settings button:enabled:active,[data-skin=mp3] .row:enabled:active{background:#16233a;color:#cfe0ec}
+[data-skin=mp3] [class*=c]{--c:var(--ink)}
+[data-skin=mp3] .symbol{background:none;border:1.5px solid var(--ink)}
+[data-skin=mp3] nav{inset:auto 0 calc(var(--bottom)*.6 + 8px);width:calc(100% - 34px);max-width:396px;padding:0 8px;border-radius:40px;background:radial-gradient(circle at 50% 40%,#d2d3d4,#c4c6c8);box-shadow:0 0 0 1px #8c8e90,0 1px 0 1.5px #fff,inset 0 1px 2px #0003}
+[data-skin=mp3] nav button{color:#4b4e51;height:58px}[data-skin=mp3] nav [aria-current]{color:#16233a}
+[data-skin=mp3] nav .plus{width:66px;height:66px;margin:-4px 4px;border-radius:50%;background:radial-gradient(circle at 50% 65%,#fffefa,#efede7);color:#6f7275;box-shadow:0 0 0 1px #97999b,inset 0 2px 4px #0002}
 [data-skin=mp3] body{padding-bottom:calc(92px + var(--bottom))}
 [data-skin=mp3] #toast{bottom:calc(var(--bottom) + 84px)}
 [data-skin=mp3] .bar{border:1.5px solid var(--ink)}
+[data-skin=mp3] .mp3-home{padding:0;overflow:hidden}
+.mp3-home header,.mp3-home nav{display:none}
+.mp3-home main{padding:0;margin:0}
+.mp3{position:fixed;inset:0;margin:auto;max-width:430px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:calc(var(--top) + 8px) 0 calc(var(--bottom)*.6 + 14px);--dot:2px;--wheel:270px;color:#5d6063;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:linear-gradient(112deg,#fffc 0,#fff0 24%),radial-gradient(120% 60% at 30% 0,#fffefb,#f6f4ee 60%,#ebe8e0);box-shadow:inset 7px 0 9px -7px #0003,inset -7px 0 9px -7px #0004}
+.mp3 button{display:block;position:absolute;min-width:0;min-height:0;margin:0;padding:0;background:none;color:inherit;border-radius:0}
+.mp3-lcd{flex:none;padding:6px;border-radius:5px;background:#8d9296;box-shadow:inset 0 2px 3px #0009,inset 0 0 0 1px #0004,0 1px 0 #fff}
+.mp3-glass{position:relative;width:calc(var(--dot)*172);height:calc(var(--dot)*206);background:#b4cbdc;border-radius:2px;overflow:hidden;touch-action:pan-y}
+.mp3-glass canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.mp3-glass:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 3px 7px #0b1a2a66,inset 0 0 22px #ffffff30;background:linear-gradient(125deg,#ffffff24,#fff0 38%)}
+.mp3-hits{position:absolute;inset:0}
+.mp3 .mp3-hits button:enabled:active{background:#16233a33}
+.mp3[data-night] .mp3-hits button:enabled:active{background:#b9cfe044}
+.mp3 button:focus-visible{outline:2px solid #16233a;outline-offset:-3px}
+.mp3[data-night] .mp3-hits button:focus-visible{outline-color:#b9cfe0}
+.mp3-wheel{position:relative;flex:none;width:var(--wheel);height:var(--wheel);margin:auto 0;border-radius:50%;touch-action:none;font:700 calc(var(--wheel)*.058)/1 "Helvetica Neue",Helvetica,sans-serif;letter-spacing:.6px;
+  background:radial-gradient(circle at 50% 42%,#d2d3d4,#c6c8ca 70%,#bfc1c3);box-shadow:0 0 0 1px #8c8e90,0 1px 0 1.5px #fff,inset 0 1px 2px #0003}
+.mp3-wheel svg{display:block;width:calc(var(--wheel)*.125);height:auto;margin:auto;fill:currentColor;stroke:none}
+.mp3 .mp3-menu,.mp3 .mp3-play{left:30%;width:40%;height:30%;z-index:1}.mp3 .mp3-menu{top:0;padding-bottom:8%}.mp3 .mp3-play{bottom:0;padding-top:8%}
+.mp3 .mp3-back,.mp3 .mp3-next{top:22%;width:32%;height:56%}.mp3 .mp3-back{left:0;padding-right:5%}.mp3 .mp3-next{right:0;padding-left:5%}
+.mp3-wheel button:not(.mp3-center):enabled:active{color:#16233a}
+.mp3 .mp3-center{inset:32%;z-index:2;border-radius:50%;color:#aaa9a5;background:radial-gradient(circle at 50% 65%,#fffefa,#efede7);box-shadow:0 0 0 1px #97999b,inset 0 2px 4px #0002}
+.mp3 .mp3-center:enabled:active{background:#e4e1d8;box-shadow:0 0 0 1px #97999b,inset 0 3px 7px #0004}
+.mp3-center:before,.mp3-center:after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:2px;background:currentColor}
+.mp3-center:after{width:2px;height:16px}
+.mp3[data-view=day] .mp3-center:before,.mp3[data-view=day] .mp3-center:after,.mp3[data-view=menu] .mp3-center:before,.mp3[data-view=menu] .mp3-center:after,.mp3[data-view=help] .mp3-center:before,.mp3[data-view=help] .mp3-center:after{display:none}
+[data-skin=mp3] .mp3-home #toast{top:calc(var(--top) + 14px);bottom:auto}
+.mp3-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 @media(prefers-contrast:more){[data-skin]{--sub:var(--ink)}}
 /* 그림 아래쪽을 흐려 달력과 이어지게 */

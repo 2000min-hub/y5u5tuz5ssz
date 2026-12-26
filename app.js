@@ -5,6 +5,7 @@ import {categories,states,pad,seoul,fishCount,budgetState,bounds,shift,won,compa
 import {el,icon,btn,field,choices,badge,color,sheet,busy,toast,confirmAction} from './ui.js'
 import {settings,login,initTheme} from './account.js'
 import {currentSkin,showSkin,hideSkin,skinData,demoSkin,dress} from './skin.js'
+import {mountPlayer,playerOn,playerWait,resetPlayer} from './mp3.js'
 
 const params=new URLSearchParams(location.search)
 const demo=['localhost','127.0.0.1'].includes(location.hostname) &&
@@ -38,6 +39,8 @@ function show() {
     hideSkin(true)
     ++version
     tab=0;skinFailed=false
+    date=today();month=date.slice(0,7);budget=null
+    resetPlayer(true)
     dress(false,false)
     filter='전체';focusCategory=''
     document.querySelector('#toast').replaceChildren()
@@ -50,6 +53,7 @@ function show() {
 function go(i) {
   // 스킨을 못 열었어도 다른 탭에 다녀오면 다시 시도한다.
   if(i)skinFailed=false
+  resetPlayer()
   tab=i
   filter='전체'
   focusCategory=''
@@ -101,14 +105,17 @@ async function reload() {
   // Keep the last frame in place while refreshing the same account and month.
   if(!currentHome()||heroKey!==balanceKey()){
     unmount()
-    hideSkin()
-    chrome()
-    main.replaceChildren(el('p','loading','불러오는 중…'))
+    if(tab===0&&currentSkin()==='mp3'&&playerOn())playerWait(monthTitle(month))
+    else {
+      hideSkin()
+      chrome()
+      main.replaceChildren(el('p','loading','불러오는 중…'))
+    }
   }
   try {
     const [flags,data,amount]=await Promise.all([
       db.rows(null,true),tab<2?db.rows(bounds(month)):null,
-      currentHome()||tab===3?db.budget().catch(()=>undefined):null
+      currentHome()||tab===3||tab===0&&currentSkin()==='mp3'?db.budget().catch(()=>undefined):null
     ])
     if(id!==version)return
     unmount()
@@ -135,8 +142,10 @@ function render() {
   const now=currentHome()&&budget?budgetState(budget,totals(rows).net,today()):null
   // 초과 옷은 이번 달 예산을 넘겼을 때만. 예산을 모르는 탭에서는 마지막 상태를 둔다.
   dress(now?now.remaining<0n:tab===0||budget===null&&tab===3?false:undefined)
-  if(!now||skinFailed||skin==='water')hideSkin(skin==='water'||(currentHome()&&!budget))
+  const flat=skin==='water'||skin==='mp3'
+  if(!now||skinFailed||flat)hideSkin(flat||(currentHome()&&!budget))
   chrome()
+  if(tab===0&&skin==='mp3')return player()
   main.replaceChildren()
   if(tab===0)home()
   if(tab===1)breakdown()
@@ -164,13 +173,44 @@ function transaction(t,full=false) {
   b.append(label,valid(t)?money(t.amount):el('strong','warn','금액 입력'))
   return b
 }
-function home() {
+function byDay() {
   const days=new Map()
   for(const r of rows) {
     const k=seoul(r.occurred_at).slice(0,10)
     if(!days.has(k))days.set(k,[])
     days.get(k).push(r)
   }
+  return days
+}
+const monthDays=()=>new Date(Date.parse(shift(month,1)+'-01T00:00:00Z')-1).getUTCDate()
+// 추억의 MP3를 고르면 첫 화면이 기기 한 대가 된다. 그리는 일은 mp3.js가 한다.
+function player() {
+  document.body.className='mp3-home'
+  if(currentHome())heroKey=balanceKey()
+  const days=byDay(), {net,count,refund}=totals(rows), plain=n=>n.toLocaleString('ko-KR')
+  const state=currentHome()&&budget?skinData(budget,net,today()):null
+  const note=currentHome()?budget===undefined?'예산 다시 불러오기':'눌러서 한 달 예산 정하기':count+'건'+(refund?' · 환불 '+won(-refund):'')
+  mountPlayer(main,{
+    demo,date,title:monthTitle(month),pending:pending.length,start:dayOfWeek(month+'-01'),
+    unsure:rows.filter(t=>t.status!=='confirmed').length,
+    ...(state?{over:state.over,label:state.over?'예산 초과':'남은 돈',amount:(state.over?'-':'')+state.amount,
+      gauge:state.over?0:1-state.spent,today:state.today,left:state.days,
+      summary:(state.over?'이번 달 예산 '+state.amount+'원 초과':'이번 달 남은 돈 '+state.amount+'원')+
+        ', 오늘 쓸 수 있는 돈 '+state.today+'원, '+state.days+'일 남음, 한 달 예산 편집'}
+      :{over:false,label:'쓴 돈',amount:plain(net),note,summary:monthTitle(month)+' 지출 '+won(net)+', '+note}),
+    days:Array.from({length:monthDays()},(_,i)=>{
+      const key=month+'-'+pad(i+1), t=totals(days.get(key)||[])
+      return {key,now:key===today(),text:t.count?compact(t.net):'',label:dayTitle(key)+(t.count?' '+won(t.net):'')}
+    }),
+    dayTitle,sum:k=>plain(totals(days.get(k)||[]).net),
+    items:k=>(days.get(k)||[]).map(t=>({name:t.merchant||'가맹점 미상',value:t.status==='confirmed'&&valid(t)?plain(t.amount):'확인',
+      label:(t.merchant||'가맹점 미상')+' '+(valid(t)?won(t.amount):'금액 입력')+(t.status==='confirmed'?'':', '+states[t.status]),run:()=>edit(t)})),
+    select(k){date=k;this.date=k},add(){date=this.date;edit()},budget:editBudget,pick:pickMonth,go,
+    shift:n=>navigate(shift(month,n)),home:()=>navigate(today().slice(0,7))
+  })
+}
+function home() {
+  const days=byDay()
   let content=main
   const skin=currentSkin()
   if(skin!=='water') {
@@ -204,7 +244,7 @@ function home() {
   const grid=el('section','calendar')
   for(const w of weekdays)grid.append(el('span','weekday',w))
   for(let i=0;i<dayOfWeek(month+'-01');i++)grid.append(el('span'))
-  const last=new Date(Date.parse(shift(month,1)+'-01T00:00:00Z')-1).getUTCDate()
+  const last=monthDays()
   const list=el('section','daily')
   function selectDay(k) {
     date=k

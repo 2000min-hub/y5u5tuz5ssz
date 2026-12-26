@@ -23,7 +23,7 @@ export function compact(n) {
   const a = Math.abs(Number(n))
   const s = a<10000 ? a.toLocaleString('ko-KR') :
     a<100000 ? Math.round(a/1000)/10+'만' :
-    a<1e8 ? Math.round(a/10000)+'만' : Math.round(a/1e7)/10+'억'
+    a<99995000 ? Math.round(a/10000)+'만' : Math.round(a/1e7)/10+'억'
   return (n<0?'-':'')+s
 }
 export const valid = t => Number.isSafeInteger(t.amount) && t.amount!==0 && t.currency==='KRW'
